@@ -29,35 +29,16 @@
       || String(b.hiring || "").toLowerCase().indexOf("open to") === 0;
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var SAMPLE = [
-    {
-      id: "bdemo1", name: "Demo Startup A", category: "Startup", industry: "AI / SaaS",
-      description: "An AI copilot that helps indie founders ship faster.",
-      products: "Demo Startup Tool", services: "", team: "Solo founder", hiring: "Open to great people",
-      website: "example.com", linkedin: "linkedin.com/company/example", email: "hello@tinkerlab.example"
-    },
-    {
-      id: "bdemo2", name: "Demo Service Provider B", category: "Service provider", industry: "Fintech",
-      description: "Fractional CFO services for early-stage startups.",
-      products: "", services: "Financial modeling, Fundraising prep, Bookkeeping", team: "3 people", hiring: "Not currently hiring",
-      website: "example.com", email: "hello@reedfinance.example"
-    },
-    {
-      id: "bdemo3", name: "Demo Marketplace C", category: "Product", industry: "E-commerce",
-      description: "A marketplace connecting local makers with buyers nearby.",
-      products: "Demo Marketplace Offer", services: "", team: "5 people", hiring: "Hiring now",
-      website: "example.com", instagram: "instagram.com/example", email: "hello@craftly.example"
-    }
-  ];
+  /* No live directory is connected yet. Never fill the gap with invented people or listings. */
+  var NO_RECORDS = [];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchBusinesses(cb) {
-    if (!hasBackend) { cb(null, SAMPLE, true); return; }
+    if (!hasBackend) { cb(null, NO_RECORDS, true); return; }
     var cbName = "fbcb_" + Date.now();
     var timer = setTimeout(function () {
       cleanup();
-      cb(new Error("Request timed out"), SAMPLE, true);
+      cb(new Error("Request timed out"), NO_RECORDS, true);
     }, 12000);
     function cleanup() {
       clearTimeout(timer);
@@ -68,12 +49,12 @@
       cleanup();
       var list = res && (res.records || res.profiles);
       if (res && res.ok && Array.isArray(list)) cb(null, list, false);
-      else cb(new Error(res && res.error || "Bad response"), SAMPLE, true);
+      else cb(new Error(res && res.error || "Bad response"), NO_RECORDS, true);
     };
     var script = document.createElement("script");
     script.src = API + (API.indexOf("?") === -1 ? "?" : "&") + "type=" + TYPE
       + "&callback=" + cbName + "&t=" + Date.now();
-    script.onerror = function () { cleanup(); cb(new Error("Network error"), SAMPLE, true); };
+    script.onerror = function () { cleanup(); cb(new Error("Network error"), NO_RECORDS, true); };
     document.body.appendChild(script);
   }
 
@@ -94,13 +75,13 @@
 
     grid.innerHTML = skeletons(6);
 
-    fetchBusinesses(function (err, businesses, isDemo) {
+    fetchBusinesses(function (err, businesses) {
       all = businesses || [];
       if (meta) {
-        meta.textContent = (isDemo ? "Showing sample listings — connect your sheet to go live. " : "")
-          + all.length + (all.length === 1 ? " business" : " businesses");
+        meta.textContent = all.length + (all.length === 1 ? " business" : " businesses");
       }
       render();
+      window.FBDirectoryEmpty(all.length, err ? "This directory could not load. Please refresh the page to try again." : "No businesses are listed yet. Start a project and be one of the first.");
     });
 
     function matches(b) {

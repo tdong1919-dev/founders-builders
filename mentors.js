@@ -25,41 +25,16 @@
     return String(str || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var SAMPLE = [
-    {
-      id: "mdemo1", name: "Demo Advisor D", title: "Fractional CTO", company: "Demo Advisory Firm",
-      industry: "DevTools / SaaS", expertise: "Engineering leadership, Architecture, Hiring",
-      stages: "MVP, Pre-seed, Seed", experience: "15 years", availability: "3 hrs/month",
-      officeHours: "Fridays 2-4pm ET",
-      bio: "Former VP Eng at two Series B startups. I help technical founders hire their first engineers and avoid architecture mistakes that bite later.",
-      email: "dana@example.com", linkedin: "linkedin.com/in/example", website: ""
-    },
-    {
-      id: "mdemo2", name: "Demo Member B", title: "Fundraising Advisor", company: "Demo Service Provider B",
-      industry: "Fintech", expertise: "Fundraising, Financial modeling, Investor relations",
-      stages: "Pre-seed, Seed, Growth", experience: "20 years", availability: "2 hrs/month",
-      officeHours: "Book via link",
-      bio: "20 years in startup finance, ex-VC. Happy to review your deck and financial model before you go out to raise.",
-      email: "marcus@example.com", linkedin: "", website: "example.com"
-    },
-    {
-      id: "mdemo3", name: "Demo Member C", title: "Growth & Community Lead", company: "Demo Marketplace C",
-      industry: "E-commerce / Marketplaces", expertise: "Community building, Brand, Marketing",
-      stages: "Idea, MVP, Growth", experience: "8 years", availability: "Ad hoc",
-      officeHours: "",
-      bio: "Designer-founder who's grown two community-driven marketplaces from zero. Ask me about brand and early growth loops.",
-      email: "priya@example.com", linkedin: "linkedin.com/in/example", website: ""
-    }
-  ];
+  /* No live directory is connected yet. Never fill the gap with invented people or listings. */
+  var NO_RECORDS = [];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchMentors(cb) {
-    if (!hasBackend) { cb(null, SAMPLE, true); return; }
+    if (!hasBackend) { cb(null, NO_RECORDS, true); return; }
     var cbName = "fbcb_" + Date.now();
     var timer = setTimeout(function () {
       cleanup();
-      cb(new Error("Request timed out"), SAMPLE, true);
+      cb(new Error("Request timed out"), NO_RECORDS, true);
     }, 12000);
     function cleanup() {
       clearTimeout(timer);
@@ -70,12 +45,12 @@
       cleanup();
       var list = res && (res.records || res.profiles);
       if (res && res.ok && Array.isArray(list)) cb(null, list, false);
-      else cb(new Error(res && res.error || "Bad response"), SAMPLE, true);
+      else cb(new Error(res && res.error || "Bad response"), NO_RECORDS, true);
     };
     var script = document.createElement("script");
     script.src = API + (API.indexOf("?") === -1 ? "?" : "&") + "type=" + TYPE
       + "&callback=" + cbName + "&t=" + Date.now();
-    script.onerror = function () { cleanup(); cb(new Error("Network error"), SAMPLE, true); };
+    script.onerror = function () { cleanup(); cb(new Error("Network error"), NO_RECORDS, true); };
     document.body.appendChild(script);
   }
 
@@ -94,13 +69,13 @@
 
     grid.innerHTML = skeletons(6);
 
-    fetchMentors(function (err, mentors, isDemo) {
+    fetchMentors(function (err, mentors) {
       all = mentors || [];
       if (meta) {
-        meta.textContent = (isDemo ? "Showing sample mentors — connect your sheet to go live. " : "")
-          + all.length + (all.length === 1 ? " mentor" : " mentors");
+        meta.textContent = all.length + (all.length === 1 ? " mentor" : " mentors");
       }
       render();
+      window.FBDirectoryEmpty(all.length, err ? "This directory could not load. Please refresh the page to try again." : "No mentors are listed yet. Meanwhile, bring your question to Scale Up Sunday or find a free SCORE mentor in our resources.");
     });
 
     function matches(m) {

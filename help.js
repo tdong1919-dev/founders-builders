@@ -22,35 +22,16 @@
     return /^https?:\/\//i.test(u) ? u : "https://" + u;
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var SAMPLE = [
-    {
-      id: "hdemo1", title: "Technical co-founder for a fintech MVP", name: "Demo Member B",
-      category: "Technical co-founder", urgency: "ASAP",
-      description: "Non-technical founder with 10 years in banking, have paying pilot customers lined up. Need an engineer to build the MVP with me.",
-      email: "marcus@example.com", linkedin: "linkedin.com/in/example"
-    },
-    {
-      id: "hdemo2", title: "5 beta testers for an AI copilot", name: "Demo Member A",
-      category: "Beta testers", urgency: "This month",
-      description: "Looking for indie founders willing to try our AI copilot for two weeks and give structured feedback.",
-      email: "ava@example.com", linkedin: ""
-    },
-    {
-      id: "hdemo3", title: "Intro to a lawyer for SAFE docs", name: "Demo Member C",
-      category: "Legal", urgency: "No rush",
-      description: "Raising a small pre-seed round and need someone to review SAFE agreements before we sign.",
-      email: "priya@example.com", linkedin: "linkedin.com/in/example"
-    }
-  ];
+  /* No live directory is connected yet. Never fill the gap with invented people or listings. */
+  var NO_RECORDS = [];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchHelp(cb) {
-    if (!hasBackend) { cb(null, SAMPLE, true); return; }
+    if (!hasBackend) { cb(null, NO_RECORDS, true); return; }
     var cbName = "fbcb_" + Date.now();
     var timer = setTimeout(function () {
       cleanup();
-      cb(new Error("Request timed out"), SAMPLE, true);
+      cb(new Error("Request timed out"), NO_RECORDS, true);
     }, 12000);
     function cleanup() {
       clearTimeout(timer);
@@ -61,12 +42,12 @@
       cleanup();
       var list = res && (res.records || res.profiles);
       if (res && res.ok && Array.isArray(list)) cb(null, list, false);
-      else cb(new Error(res && res.error || "Bad response"), SAMPLE, true);
+      else cb(new Error(res && res.error || "Bad response"), NO_RECORDS, true);
     };
     var script = document.createElement("script");
     script.src = API + (API.indexOf("?") === -1 ? "?" : "&") + "type=" + TYPE
       + "&callback=" + cbName + "&t=" + Date.now();
-    script.onerror = function () { cleanup(); cb(new Error("Network error"), SAMPLE, true); };
+    script.onerror = function () { cleanup(); cb(new Error("Network error"), NO_RECORDS, true); };
     document.body.appendChild(script);
   }
 
@@ -85,13 +66,13 @@
 
     grid.innerHTML = skeletons(6);
 
-    fetchHelp(function (err, items, isDemo) {
+    fetchHelp(function (err, items) {
       all = items || [];
       if (meta) {
-        meta.textContent = (isDemo ? "Showing sample requests — connect your sheet to go live. " : "")
-          + all.length + (all.length === 1 ? " open ask" : " open asks");
+        meta.textContent = all.length + (all.length === 1 ? " open ask" : " open asks");
       }
       render();
+      window.FBDirectoryEmpty(all.length, err ? "This directory could not load. Please refresh the page to try again." : "No open asks yet. Bring your question to Discord or a weekly session.");
     });
 
     function matches(h) {

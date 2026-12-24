@@ -40,6 +40,8 @@ Our mission is to turn ideas and skills into useful work, lasting relationships,
 - [ ] Recruit an initial target of five founders and fifteen builders. These are goals, not claimed users or available positions.
 - [ ] Publish owner-approved, genuinely available opportunities across development, research, design, writing, marketing, automation, and operations as supply allows.
 - [ ] Keep outcome, skills, time, support, Paid/Voluntary status, and one next action understandable on a phone.
+- [x] Connect the site to the real community (December 24, 2026): Meetup and Discord links, the actual event schedule, and a pitch competition page. Invented sample people, listings and events were removed from every public directory.
+- [ ] Open pitch competition applications once the rules, prize amount and venue are settled.
 - [ ] Run a small monthly in-person networking/building event once venue, capacity, and date are confirmed. Agents are optional.
 - [ ] Record participant usefulness and reasons for stalled or abandoned handoffs.
 - [ ] Publish real contribution stories only after both participants separately approve the exact public content; portfolio permission alone is insufficient.

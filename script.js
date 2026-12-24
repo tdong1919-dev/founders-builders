@@ -2,6 +2,17 @@
 (function () {
   "use strict";
 
+  // Directories with no published records say so plainly instead of showing an empty search tool.
+  window.FBDirectoryEmpty = function (total, message) {
+    var toolbar = document.querySelector(".toolbar");
+    var meta = document.getElementById("resultsMeta");
+    var text = document.querySelector("#emptyState p");
+    if (total) return;
+    if (toolbar) toolbar.hidden = true;
+    if (meta) meta.textContent = "";
+    if (text) text.textContent = message;
+  };
+
   // Current year in footer
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();

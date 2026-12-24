@@ -27,37 +27,8 @@
     return String(str || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var SAMPLE_RAISE = [
-    {
-      id: "rdemo1", company: "Demo Startup A", founder: "Demo Member A", stage: "Seed", industry: "AI / SaaS",
-      amountSeeking: "$750k", raisedSoFar: "$150k friends & family",
-      useOfFunds: "Engineering hires, go-to-market",
-      description: "An AI copilot for indie founders. 40 paying beta users, $3k MRR, growing 20% m/m.",
-      email: "ava@example.com", website: "example.com", linkedin: "linkedin.com/in/example"
-    },
-    {
-      id: "rdemo2", company: "Demo Service Provider B", founder: "Demo Member B", stage: "Pre-seed", industry: "Fintech",
-      amountSeeking: "$250k", raisedSoFar: "$0",
-      useOfFunds: "Founding engineer, compliance review",
-      description: "Fractional CFO tooling for startups. Piloting with 5 agencies, building the self-serve product now.",
-      email: "marcus@example.com", website: "", linkedin: "linkedin.com/in/example"
-    }
-  ];
-  var SAMPLE_INVESTOR = [
-    {
-      id: "idemo1", name: "Demo Member C", firm: "Demo Capital Template", type: "Angel", checkSize: "$10k–25k",
-      stages: "Idea, Pre-seed", industries: "E-commerce, Marketplaces, Consumer",
-      thesis: "I back designer-founders building community-driven products. Warm intro or cold email both fine.",
-      email: "priya@example.com", website: "", linkedin: "linkedin.com/in/example"
-    },
-    {
-      id: "idemo2", name: "Demo Advisor D", firm: "Demo Capital Template", type: "VC Fund", checkSize: "$100k–500k",
-      stages: "Seed, Series A", industries: "DevTools, SaaS, Infrastructure",
-      thesis: "We lead or co-lead seed rounds for technical founding teams with early revenue.",
-      email: "dana@example.com", website: "example.com", linkedin: ""
-    }
-  ];
+  /* No live directory is connected yet. Never fill the gap with invented people or listings. */
+  var NO_RECORDS = [];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchType(type, sample, cb) {
@@ -102,20 +73,17 @@
     var viewInvesting = document.getElementById("viewInvesting");
 
     var data = { raise: [], investor: [] };
-    var isDemo = { raise: true, investor: true };
     var view = "raise";
 
     populateCategory();
     grid.innerHTML = skeletons(4);
 
-    fetchType("raise", SAMPLE_RAISE, function (err, list, demo) {
+    fetchType("raise", NO_RECORDS, function (err, list) {
       data.raise = list || [];
-      isDemo.raise = demo;
       if (view === "raise") render();
     });
-    fetchType("investor", SAMPLE_INVESTOR, function (err, list, demo) {
+    fetchType("investor", NO_RECORDS, function (err, list) {
       data.investor = list || [];
-      isDemo.investor = demo;
       if (view === "investor") render();
     });
 
@@ -143,8 +111,7 @@
     function render() {
       var list = data[view].filter(matches);
       if (meta) {
-        var demoPrefix = isDemo[view] ? "Showing sample " + (view === "raise" ? "raises" : "investors") + " — connect your sheet to go live. " : "";
-        meta.textContent = demoPrefix + list.length
+        meta.textContent = !data[view].length ? "" : list.length
           + (view === "raise"
             ? (list.length === 1 ? " company raising" : " companies raising")
             : (list.length === 1 ? " investor" : " investors"));
@@ -153,7 +120,9 @@
         grid.innerHTML = "";
         if (empty) {
           empty.hidden = false;
-          if (emptyText) emptyText.textContent = view === "raise"
+          if (emptyText) emptyText.textContent = !data[view].length
+            ? (view === "raise" ? "No one has listed a raise yet." : "No investors are listed yet.")
+            : view === "raise"
             ? "No one matching that search is raising right now."
             : "No investors match that search yet.";
           if (emptyCta) {

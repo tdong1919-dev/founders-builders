@@ -29,41 +29,16 @@
     return /^https?:\/\//i.test(u) ? u : "https://" + u;
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var SAMPLE = [
-    {
-      id: "demo1", name: "Demo Member A", building: "An AI copilot for indie founders",
-      business: "Demo Startup A", stage: "MVP / Beta", industry: "AI / SaaS", location: "Boise, ID",
-      skills: "Product, Machine Learning, Growth", canHelp: "Happy to review AI product ideas and pricing.",
-      offers: "Product feedback, Pricing, AI product review", needs: "Technical co-founder, Beta users",
-      lookingFor: "A technical co-founder and first 10 beta users.", bio: "Ex-product lead, now building solo.",
-      website: "example.com", linkedin: "linkedin.com/in/example", mentor: "Yes", speaker: "Yes"
-    },
-    {
-      id: "demo2", name: "Demo Member B", building: "Fractional CFO services for startups",
-      business: "Demo Service Provider B", stage: "Early revenue", industry: "Fintech", location: "Atlanta, GA",
-      skills: "Finance, Fundraising, Operations", canHelp: "Financial modeling and fundraising prep.",
-      offers: "Financial modeling, Fundraising prep", needs: "Seed founder referrals",
-      lookingFor: "Referrals to seed-stage founders.", bio: "20 years in startup finance.",
-      website: "example.com", investor: "Yes", mentor: "Yes"
-    },
-    {
-      id: "demo3", name: "Demo Member C", building: "A marketplace for local makers",
-      business: "Demo Marketplace C", stage: "Growth", industry: "E-commerce", location: "Remote",
-      skills: "Design, Marketing, Community", canHelp: "Brand and community-building advice.",
-      offers: "Brand feedback, Community building", needs: "Senior engineer, Marketing partner",
-      lookingFor: "A senior engineer and marketing partner.", bio: "Designer-founder, community nerd.",
-      website: "example.com", podcast: "Yes", speaker: "Yes"
-    }
-  ];
+  /* No live directory is connected yet. Never fill the gap with invented people or listings. */
+  var NO_RECORDS = [];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchProfiles(cb) {
-    if (!hasBackend) { cb(null, SAMPLE, true); return; }
+    if (!hasBackend) { cb(null, NO_RECORDS, true); return; }
     var cbName = "fbcb_" + Date.now();
     var timer = setTimeout(function () {
       cleanup();
-      cb(new Error("Request timed out"), SAMPLE, true);
+      cb(new Error("Request timed out"), NO_RECORDS, true);
     }, 12000);
     function cleanup() {
       clearTimeout(timer);
@@ -73,11 +48,11 @@
     window[cbName] = function (res) {
       cleanup();
       if (res && res.ok && Array.isArray(res.profiles)) cb(null, res.profiles, false);
-      else cb(new Error(res && res.error || "Bad response"), SAMPLE, true);
+      else cb(new Error(res && res.error || "Bad response"), NO_RECORDS, true);
     };
     var script = document.createElement("script");
     script.src = API + (API.indexOf("?") === -1 ? "?" : "&") + "callback=" + cbName + "&t=" + Date.now();
-    script.onerror = function () { cleanup(); cb(new Error("Network error"), SAMPLE, true); };
+    script.onerror = function () { cleanup(); cb(new Error("Network error"), NO_RECORDS, true); };
     document.body.appendChild(script);
   }
 
@@ -97,13 +72,13 @@
 
     grid.innerHTML = skeletons(6);
 
-    fetchProfiles(function (err, profiles, isDemo) {
-      all = (profiles || []).map(function(p){ return Object.assign({},p,{_sample:isDemo}); });
+    fetchProfiles(function (err, profiles) {
+      all = profiles || [];
       if (meta) {
-        meta.textContent = (isDemo ? "Showing sample profiles — connect your sheet to go live. " : "")
-          + all.length + (all.length === 1 ? " member" : " members");
+        meta.textContent = all.length + (all.length === 1 ? " member" : " members");
       }
       render();
+      window.FBDirectoryEmpty(all.length, err ? "This directory could not load. Please refresh the page to try again." : "No public profiles yet. Create yours and be one of the first.");
     });
 
     function matches(p) {
@@ -168,7 +143,7 @@
     }).join("");
     return (
       '<article class="pcard" data-id="' + esc(p.id) + '" tabindex="0" role="button">' +
-        (p._sample ? '<p class="experience-note">Fictional sample · not a real member</p>' : '') + '<div class="pcard__top">' +
+        '<div class="pcard__top">' +
           '<div class="avatar">' + esc(initials(p.name).toUpperCase()) + "</div>" +
           '<div>' +
             '<h3 class="pcard__name">' + esc(p.name) + "</h3>" +
@@ -242,7 +217,7 @@
       detailBlock("What I can help with", p.offers || p.canHelp) +
       detailBlock("Products &amp; services", p.products) +
       linkRow(p) +
-      (!p._sample && p.email ? '<a class="btn btn--lg modal__contact" href="mailto:' + esc(p.email) + '">Get in touch</a>' : "") +
+      (p.email ? '<a class="btn btn--lg modal__contact" href="mailto:' + esc(p.email) + '">Get in touch</a>' : "") +
       '<a class="mini-btn modal__report" href="report-listing.html?type=profile&id=' + encodeURIComponent(p.id || "") + '&title=' + encodeURIComponent(p.name || "Profile") + '">Report listing</a>';
     modal.hidden = false;
     document.body.style.overflow = "hidden";
