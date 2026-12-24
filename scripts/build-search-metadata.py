@@ -42,8 +42,6 @@ for p in root.glob('*.html'):
   meta+='<script type="application/ld+json">'+json.dumps(data,separators=(',',':')).replace('<','\\u003c')+'</script>'
  elif p.name not in public:s=re.sub(r'<script\b[^>]*type="application/ld\+json"[^>]*>[\s\S]*?</script>','',s)
  s=s.replace('</head>',meta+'</head>',1);p.write_text(s)
-# This legacy route redirects on the hosted Worker and retains a working static fallback.
-(root/'journey-concept.html').write_text((root/'index.html').read_text())
 urls=[origin+('/' if n=='index.html' else '/'+n) for n in sorted(public)]+[origin+'/opportunities/',origin+'/builders/']
 (root/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+html.escape(url)+'</loc></url>\n' for url in urls)+'</urlset>\n')
 (root/'robots.txt').write_text('User-agent: *\nAllow: /\n\n# Indexing is controlled per page; private access is enforced by authentication.\nSitemap: '+origin+'/sitemap.xml\n')

@@ -1,0 +1,24 @@
+/* Home page only. Colours and type come from platform-brand.css. */
+.home{--wrap:1080px}.home section{padding:72px 24px}.home section>*{max-width:var(--wrap);margin-inline:auto}
+body.brand-cohesive.home h1{font-size:clamp(40px,6vw,72px);line-height:1.06;margin:0 auto 22px;text-wrap:balance}
+.home h2{font:400 clamp(28px,3.4vw,40px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-.03em;margin:0 auto 28px}
+.home p{font-size:17px;line-height:1.6}
+.home .home-hero{padding-top:88px;padding-bottom:80px}.home-hero h1,.home-hero .home-lead{text-align:left}
+.home-hero .home-lead{font-size:20px;color:var(--text-secondary);margin-bottom:34px}.home-hero .home-lead span{display:block;max-width:620px}
+.home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:14px}
+.home-actions a{display:flex;flex-direction:column;gap:4px;padding:20px 24px;border:1px solid var(--brand);border-radius:6px;text-decoration:none;color:var(--text);background:transparent}
+.home-actions a:first-child{background:var(--brand);color:#fff}.home-actions a:hover{background:var(--bg-2)}.home-actions a:first-child:hover{background:var(--brand-hover)}
+.home-actions strong{font-size:20px;font-weight:600}.home-actions span{font-size:15px}
+.home-hero .home-small{font-size:15px;color:var(--text-secondary);margin-top:18px;margin-bottom:0}
+.home .home-white{background:#fff;border-block:1px solid var(--border)}
+.home-steps{list-style:none;padding:0;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;counter-reset:s}
+.home-steps li{counter-increment:s;border-top:2px solid var(--brand);padding-top:18px}.home-steps li::before{content:counter(s);font:italic 28px Georgia,serif;color:var(--gold)}
+.home h3{font-size:20px;line-height:1.35;font-weight:600;margin:8px 0}.home-steps p{margin:0;color:var(--text-secondary)}
+.home-examples{list-style:none;padding:0;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-examples li{background:#fff;border:1px solid var(--border);border-radius:6px;padding:20px 22px;font-size:18px;line-height:1.45}
+.home-note{color:var(--text-secondary);margin-bottom:22px!important}.home h2+.home-note{margin-top:-14px}
+.home-pitch{display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:32px;align-items:center}.home-pitch h2{margin:0 0 10px}.home-pitch p{margin:0}
+.home .home-close{text-align:center;padding-block:96px}.home-close h2 em{color:var(--gold)}
+.home a.btn{min-height:48px;font-size:16px;padding-inline:24px}
+@media(max-width:760px){.home section{padding:52px 24px}.home .home-hero{padding-top:36px;padding-bottom:48px}.home-hero .home-lead{font-size:18px;margin-bottom:26px}.home-actions,.home-steps,.home-examples,.home-pitch{grid-template-columns:minmax(0,1fr)}.home-steps{gap:28px}.home .home-close{padding-block:64px}}
+.home-small a,.home section>p>a:not(.btn){text-decoration:underline;text-underline-offset:4px}.home section>p>a:not(.btn){display:inline-flex;min-height:44px;align-items:center}

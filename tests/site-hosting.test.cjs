@@ -12,6 +12,13 @@ test('the published folder holds public files only and never the sandbox signing
  assert.match(settings.sandboxSecret,/^[a-f0-9]{64}$/);
  for(const name of names){const file=path.join(out,name);if(fs.statSync(file).isFile())assert.ok(!fs.readFileSync(file).includes(settings.sandboxSecret),name);}
 });
+test('retired pages are left out and every old address leads to a published page',async t=>{
+ const {out}=await built(t),retired=require('../scripts/retired-pages.json'),rules=fs.readFileSync(path.join(out,'_redirects'),'utf8');
+ for(const [from,to] of Object.entries(retired)){
+  assert.ok(fs.existsSync(path.join(root,from)),from+' stays in the repository');assert.ok(!fs.existsSync(path.join(out,from)),from);
+  assert.ok(rules.includes('/'+from+' '+to+' 302\n'),from);assert.ok(fs.existsSync(path.join(out,to==='/'?'index.html':to)),to);
+ }
+});
 test('server routes answer directories, profiles, discovery and the fictional sandbox',async t=>{
  const {settings}=await built(t),{createSiteRoutes}=await import('../sandbox/site-routes.mjs');
  const handle=createSiteRoutes({...settings,fetcher:async()=>Response.json({data:{items:[],nextOffset:null}})}),get=(p,o)=>handle(new Request(NEW+p,o));

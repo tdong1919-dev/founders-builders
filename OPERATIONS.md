@@ -69,3 +69,7 @@ Order for the switch: publish the site; add its `/cloud-workspace.html` address 
 Merging to `main` did not release Edge Functions when checked on December 24, although the Supabase GitHub integration has "Deploy to production" on. Release them separately and compare the deployed source with the repository.
 
 To change the address again, run `python3 scripts/build-search-metadata.py --site-url https://…` and update the origins listed in the Supabase functions, `sandbox/` and the agent files.
+
+## Retired pages
+
+`scripts/retired-pages.json` lists pages that stay in the repository but are not published, with the page each old address leads to. To bring one back, delete its line and rebuild. `node --test tests/site-hosting.test.cjs` checks that every destination is published.
