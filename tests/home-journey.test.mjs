@@ -2,26 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-const {COUNT, LIGHT, shapes, threads, place, words} = createRequire(import.meta.url)('../home-journey.js');
+const {COUNT, PAPER, shapes, place, words} = createRequire(import.meta.url)('../home-journey.js');
 
 test('every scene has a light and a complete, drawable shape', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const forms = shapes();
-  assert.equal((html.match(/<section class="scene/g) || []).length, LIGHT.length);
-  assert.equal(forms.length, LIGHT.length);
+  assert.equal((html.match(/<section class="scene/g) || []).length, PAPER.length);
+  assert.equal(forms.length, PAPER.length);
   for (const form of forms) {
     assert.equal(form.length, COUNT);
     assert.ok(form.every(([x, y]) => Math.abs(x) < 1.3 && Math.abs(y) < 1.3));
-    assert.ok(threads(form).every(([a, b]) => a < COUNT && b < COUNT));
   }
 });
-test('scrolling moves through the scenes in order and always shows words when a scene holds', () => {
-  const view = 800, tops = [0, 900, 2100, 3300, 4500, 5700, 6900];
-  let last = -1;
-  for (let y = 0; y < 7300; y += 50) { const at = place(tops.map(t => t - y), view); assert.ok(at >= last); last = at; }
+test('scrolling moves through the scenes in order, and words are rarely missing', () => {
+  const view = 800, hold = 608, tops = Array.from({length: 7}, (_, i) => i * hold);
+  let last = -1, empty = 0, steps = 0;
+  for (let y = 0; y <= 6 * hold + view * .28; y += 8) { const at = place(tops.map(t => t - y), view); assert.ok(at >= last); last = at; steps++; if (tops.every((_, i) => words(at, i) < .35)) empty++; }
   assert.equal(place(tops, view), 0);
   assert.equal(last, 6);
-  tops.forEach((top, i) => { const at = place(tops.map(t => t - top), view); assert.equal(at, i); assert.equal(words(at, i), 1); });
+  assert.ok(empty / steps < .08);
+  tops.forEach((top, i) => { const at = place(tops.map(t => t - top - (i ? view * .2 : 0)), view); assert.equal(at, i); assert.equal(words(at, i), 1); });
 });
 test('the page stays readable without the script and makes no requests', async () => {
   const css = await readFile(new URL('../home.css', import.meta.url), 'utf8'), js = await readFile(new URL('../home-journey.js', import.meta.url), 'utf8');
