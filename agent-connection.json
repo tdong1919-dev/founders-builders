@@ -47,5 +47,16 @@
       "list_public_builder_capabilities"
     ],
     "scope": "Only explicitly owner-approved public cards. Existing beta visibility does not opt anyone into public discovery. No full briefs, private profile text, contact fields, reviews or conversations."
+  },
+  "member_assistants": {
+    "endpoint": "https://community.foundersandbuilders.workers.dev/assistant",
+    "authentication": "OAuth 2.1 with PKCE and dynamic client registration; each member approves what their assistant may do",
+    "clients": [
+      "ChatGPT",
+      "Claude",
+      "Gemini",
+      "Grok"
+    ],
+    "guide": "https://community.foundersandbuilders.workers.dev/connect-agent.html"
   }
 }

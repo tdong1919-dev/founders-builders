@@ -18,7 +18,7 @@ export function buildSite({root,out=path.join(root,'site-dist'),generated=path.j
  if(!fs.readFileSync(path.join(root,'secure-config.js'),'utf8').includes('enabled: false'))throw Error('Keep the legacy private forms disabled.');
  for(const name of ['assets','.well-known'])fs.cpSync(path.join(root,name),path.join(out,name),{recursive:true});
  // Read by Cloudflare. Netlify uses the same rules from netlify.toml.
- fs.writeFileSync(path.join(out,'_headers'),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n');
+ fs.writeFileSync(path.join(out,'_headers'),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n  X-Frame-Options: DENY\n');
  fs.writeFileSync(path.join(out,'_redirects'),Object.entries(retired).map(([from,to])=>'/'+from+' '+to+' 302\n').join(''));
  // Signs ten-minute fictional sandbox runs only. New for every build, never published or committed.
  const read=name=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
