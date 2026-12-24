@@ -143,3 +143,6 @@ body.journey-page .entry h1{font-family:Arial,Helvetica,sans-serif}
 @media(max-width:800px){.community-choices--three{grid-template-columns:1fr}.next-events li{grid-template-columns:1fr;gap:0;padding:16px 0}.gather{grid-template-columns:1fr;padding:72px 24px;gap:36px}}
 .toolbar[hidden]{display:none!important}
 .pitch-page>:is(.experience-answer,.lead){margin-left:0}.pitch-page h1{font-size:clamp(42px,6vw,76px);margin:18px 0}.pitch-page>.experience-note{margin-bottom:44px}
+/* Joining stays visible on phones, beside the menu button. */
+@media(max-width:960px){body.brand-cohesive header.nav>.nav__inner>.btn--sm{display:inline-flex;align-items:center;margin-left:auto;padding:8px 14px;font-size:14px;white-space:nowrap}body.brand-cohesive header.nav .nav__toggle{margin-left:0}}
+@media(max-width:359px){body.brand-cohesive header.nav>.nav__inner{padding-inline:16px;gap:4px}body.brand-cohesive header.nav :is(.brand,.brand__name){font-size:18px}}

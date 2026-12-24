@@ -18,14 +18,14 @@ test('navigation closes after following a link or clicking outside',()=>{
  s.handlers['toggle-click']();s.handlers.click({target:'outside'});assert.equal(s.classes.has('open'),false);
 });
 test('every full-navigation branded page keeps the same four primary destinations',()=>{
- const root=path.resolve(__dirname,'..');let count=0;
+ const root=path.resolve(__dirname,'..'),retired=require('../scripts/retired-pages.json');let count=0;
  for(const name of fs.readdirSync(root).filter(n=>n.endsWith('.html'))){
-  const html=fs.readFileSync(path.join(root,name),'utf8');if(!html.includes('brand-system.css'))continue;if(name==='quick-tour.html'){assert.match(html,/id="navToggle"/);assert.match(html,/id="tourFounder"/);continue;}count++;
+  const html=fs.readFileSync(path.join(root,name),'utf8');if(retired[name]||!html.includes('brand-system.css'))continue;if(name==='quick-tour.html'){assert.match(html,/id="navToggle"/);assert.match(html,/id="tourFounder"/);continue;}count++;
   const nav=html.match(/<nav class="nav__links"[^>]*>([\s\S]*?)<\/nav>/);assert.ok(nav, name);
-  assert.deepEqual([...nav[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['/opportunities/','/builders/','community.html','cloud-workspace.html'],name);
+  assert.deepEqual([...nav[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['quick-tour.html','community.html','pitch.html','cloud-workspace.html'],name);
   assert.ok(html.includes('navigation.js'),name);assert.ok(html.includes('aria-controls="primaryLinks"'),name);
  }
- assert.ok(count>=40);
+ assert.ok(count>=30);
 });
 test('direct links reveal collapsed journey steps on initial load and hash changes',()=>{
  const events={},outer={tagName:'DETAILS',open:false,parentElement:null};

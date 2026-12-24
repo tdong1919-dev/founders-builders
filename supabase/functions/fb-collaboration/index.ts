@@ -2,6 +2,8 @@ import {createA2aHandler} from './a2a.mjs';
 import {createMcpHandler} from './mcp.mjs';
 import {createNotificationDelivery} from './notification-delivery.mjs';
 import {createCloudHandler} from './handler.mjs';
+import {createAssistants} from './assistants.mjs';
+import {queueUpdates} from './launch-controls.mjs';
 const url=Deno.env.get('SUPABASE_URL')||'';
 if(url!=='https://ijvokvffhcvakaultzfk.supabase.co')throw Error('Wrong project');
 const privateKey=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -13,7 +15,9 @@ const load=()=>rpc('fb_shared_load'),commit=(revision,state)=>rpc('fb_shared_com
 const delivery=createNotificationDelivery({load,commit,secret:privateKey,authorizeDispatch:token=>typeof token==='string'&&/^[a-f0-9]{64}$/.test(token)?rpc('fb_notification_dispatch_authorized',{p_token:token}):false,enabled:notificationsAvailable,approved:email=>rpc('fb_shared_is_approved',{p_email:email}),send:async mail=>{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+Deno.env.get('FB_RESEND_API_KEY'),'Content-Type':'application/json','Idempotency-Key':mail.idempotencyKey},body:JSON.stringify({from:Deno.env.get('FB_NOTIFICATION_FROM'),to:[mail.to],subject:mail.subject,text:mail.text,headers:{'List-Unsubscribe':'<'+mail.unsubscribe+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Notification delivery unconfirmed');}});
 // The earlier address stays allowed until it is retired.
 const origins=['https://community.foundersandbuilders.workers.dev','https://founders-builders-ux-review.hello978822.chatgpt.site','https://tdong1919-dev.github.io'];
-const handler=createCloudHandler({notificationsAvailable,
+// People connect ChatGPT, Claude, Gemini or Grok at this address. The website forwards those requests here.
+const assistants=createAssistants({secret:privateKey,site:'https://community.foundersandbuilders.workers.dev',load,commit,approved:email=>rpc('fb_shared_is_approved',{p_email:email}),queueUpdates});
+const handler=createCloudHandler({notificationsAvailable,assistants,
  origins,
  load:()=>rpc('fb_shared_load'),commit:(revision,state)=>rpc('fb_shared_commit',{p_revision:revision,p_state:state}),
  reserveLogin:email=>rpc('fb_shared_reserve_login',{p_email:email}),
@@ -22,4 +26,4 @@ const handler=createCloudHandler({notificationsAvailable,
 });
 const mcp=createMcpHandler({command:handler,origins});
 const a2a=createA2aHandler({command:handler,origins});
-Deno.serve(req=>new URL(req.url).pathname.includes('/notifications/')?delivery.route(req):new URL(req.url).pathname.endsWith('/a2a')||new URL(req.url).pathname.endsWith('/.well-known/agent-card.json')?a2a(req):new URL(req.url).pathname.endsWith('/mcp')?mcp(req):handler(req));
+Deno.serve(req=>new URL(req.url).pathname.includes('/assistant/')?assistants.route(req):new URL(req.url).pathname.includes('/notifications/')?delivery.route(req):new URL(req.url).pathname.endsWith('/a2a')||new URL(req.url).pathname.endsWith('/.well-known/agent-card.json')?a2a(req):new URL(req.url).pathname.endsWith('/mcp')?mcp(req):handler(req));
