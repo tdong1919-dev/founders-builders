@@ -4,7 +4,7 @@ import path from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const publicTypes=new Set(['.html','.js','.css','.json','.svg','.xml','.txt','.png']);
-export function buildSite({root,out=path.join(root,'site-dist'),generated=path.join(root,'netlify/generated')}){
+export function buildSite({root,out=path.join(root,'site-dist'),generated=path.join(root,'sandbox/generated')}){
  fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
  const files=fs.readdirSync(root,{withFileTypes:true}).filter(f=>f.isFile()&&!f.name.startsWith('.')&&publicTypes.has(path.extname(f.name))).map(f=>f.name);
  for(const name of files){
@@ -15,6 +15,9 @@ export function buildSite({root,out=path.join(root,'site-dist'),generated=path.j
  for(const name of ['index.html','cloud-workspace.html','a2a-sandbox.html'])if(!files.includes(name))throw Error('Missing page: '+name);
  if(!fs.readFileSync(path.join(root,'secure-config.js'),'utf8').includes('enabled: false'))throw Error('Keep the legacy private forms disabled.');
  for(const name of ['assets','.well-known'])fs.cpSync(path.join(root,name),path.join(out,name),{recursive:true});
+ // Read by Cloudflare. Netlify uses the same rules from netlify.toml.
+ fs.writeFileSync(path.join(out,'_headers'),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n');
+ fs.writeFileSync(path.join(out,'_redirects'),'/journey-concept.html / 301\n');
  // Signs ten-minute fictional sandbox runs only. New for every build, never published or committed.
  const read=name=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
  fs.mkdirSync(generated,{recursive:true});

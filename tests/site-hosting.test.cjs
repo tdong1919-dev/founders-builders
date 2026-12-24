@@ -32,3 +32,11 @@ test('sign-in emails and requests return people to the new address',()=>{
  assert.ok(index.includes("redirect_to='+encodeURIComponent('"+NEW+"/cloud-workspace.html')"));
  assert.ok(read('supabase/functions/fb-auth-email/handler.mjs').includes("WORKSPACE='"+NEW+"/cloud-workspace.html'"));
 });
+test('the Cloudflare adapter serves the homepage, short links and server routes',async t=>{
+ const {settings}=await built(t),dir=path.join(root,'sandbox/generated'),had=fs.existsSync(dir);
+ if(!had){fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'site-settings.mjs'),'export default '+JSON.stringify(settings));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));}
+ const worker=(await import('../cloudflare/worker.mjs')).default,asked=[],env={ASSETS:{fetch:async r=>{asked.push(new URL(r.url).pathname);return new Response('home');}}},get=p=>worker.fetch(new Request(NEW+p),env);
+ assert.equal(await (await get('/')).text(),'home');assert.deepEqual(asked,['/index.html']);
+ const contact=await get('/contact');assert.equal(contact.status,302);assert.equal(contact.headers.get('location'),NEW+'/questions.html');
+ assert.equal((await (await get('/a2a/sandbox-agent-card.json')).json()).supportedInterfaces[0].url,NEW+'/a2a/founder');assert.equal((await get('/README.md')).status,404);
+});

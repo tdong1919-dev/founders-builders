@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "founders-and-builders",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Publishes only the reviewed public files. Backend source, tests and notes stay out of the site.
+  "build": { "command": "node scripts/build-site.mjs" },
+  "assets": {
+    "directory": "site-dist",
+    "binding": "ASSETS",
+    // Pages keep their .html addresses; site-experience.js relies on them.
+    "html_handling": "none"
+  }
+}
