@@ -1,7 +1,7 @@
 {
   "name": "Founders & Builders owner-handoff pilot",
   "status": "Deployed; real JIDOKA EA host acceptance pending",
-  "card": "https://founders-builders-ux-review.hello978822.chatgpt.site/.well-known/agent-card.json",
+  "card": "https://founders-and-builders.netlify.app/.well-known/agent-card.json",
   "endpoint": "https://ijvokvffhcvakaultzfk.supabase.co/functions/v1/fb-collaboration/a2a",
   "protocol": "A2A 1.0 JSON-RPC subset",
   "required_permission": "coordinate",

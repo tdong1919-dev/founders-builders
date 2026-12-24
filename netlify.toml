@@ -1,0 +1,37 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Publishes only the reviewed public files. Backend source, tests and notes stay out of the site.
+[build]
+  command = "node scripts/build-site.mjs"
+  publish = "site-dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/contact"
+  to = "/questions.html"
+  status = 302
+
+[[redirects]]
+  from = "/team"
+  to = "/about.html"
+  status = 302
+
+[[redirects]]
+  from = "/favicon.ico"
+  to = "/assets/brand/fb-connection-mark.svg"
+  status = 302
+
+[[redirects]]
+  from = "/journey-concept.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"

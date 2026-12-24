@@ -291,181 +291,10 @@
   var EVENT_CATEGORIES = ["Workshop", "Meetup", "AMA", "Demo Day", "Pitch Competition", "Office Hours", "Hack Night", "Panel", "Other"];
   var EVENT_CITIES = ["Boise, ID", "Atlanta, GA", "Washington, DC", "Madison, AL", "Virtual", "Other"];
 
-  var DEMO = {
-    profile: [{
-      id: "demo-profile-template",
-      name: "Demo member profile",
-      business: "Example company",
-      building: "A placeholder profile showing the fields a real member would complete.",
-      stage: "MVP / Beta",
-      skills: "Product, Fundraising, Customer discovery",
-      needs: "Beta users, Sales intros",
-      offers: "Product feedback, Founder support",
-      lookingFor: "Replace this with a real member need before launch.",
-      canHelp: "Replace this with real offers from a real member.",
-      location: "Washington, DC",
-      email: "demo-member@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    business: [{
-      id: "demo-business-template",
-      name: "Demo company listing",
-      category: "Startup",
-      industry: "Software",
-      description: "Placeholder business record for layout testing only.",
-      services: "Replace with verified services",
-      hiring: "Open to great people",
-      email: "demo-business@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    listing: [{
-      id: "demo-listing-template",
-      name: "Demo marketplace offer",
-      category: "Consulting",
-      description: "Placeholder marketplace record. Do not publish as a real vendor.",
-      pricing: "Example only",
-      email: "demo-listing@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    job: [{
-      id: "demo-job-template",
-      title: "Demo opportunity",
-      company: "Example company",
-      category: "Co-founder",
-      location: "Atlanta, GA",
-      remote: "Yes",
-      compensation: "Example only",
-      description: "Placeholder job record for testing the opportunity flow.",
-      email: "demo-job@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    mentor: [{
-      id: "demo-mentor-template",
-      name: "Demo mentor profile",
-      title: "Example advisor",
-      company: "Example company",
-      industry: "Startups",
-      expertise: "Go-to-market, Fundraising",
-      stages: "Idea, Pre-seed",
-      bio: "Placeholder mentor record. Replace with a real opt-in mentor.",
-      email: "demo-mentor@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    help: [{
-      id: "demo-help-template",
-      name: "Demo member",
-      title: "Need beta testers for a demo product",
-      category: "Beta testers",
-      urgency: "This month",
-      description: "Placeholder help request for testing only.",
-      email: "demo-help@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    raise: [{
-      id: "demo-raise-template",
-      company: "Demo raising company",
-      founder: "Demo founder",
-      stage: "Pre-seed",
-      industry: "Software",
-      amountSeeking: "Example only",
-      useOfFunds: "Placeholder use of funds.",
-      description: "Placeholder funding record. Not an offer to sell securities.",
-      email: "demo-raise@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    investor: [{
-      id: "demo-investor-template",
-      name: "Demo investor profile",
-      firm: "Example fund",
-      type: "Angel",
-      checkSize: "Example only",
-      stages: "Idea, Pre-seed",
-      industries: "Software, Services",
-      thesis: "Placeholder investor profile. Replace with a real opt-in investor.",
-      email: "demo-investor@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    event: [{
-      id: "demo-event-template",
-      title: "Demo founder meetup",
-      host: "Founders & Builders",
-      category: "Meetup",
-      city: "Boise, ID",
-      date: "2099-01-01",
-      time: "6:00 PM",
-      location: "Example venue",
-      description: "Placeholder event for testing chapter views.",
-      email: "demo-event@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    eventSource: [{
-      id: "demo-event-source-template",
-      sourceName: "Demo external founder calendar",
-      organizerEmail: "demo-source@example.invalid",
-      platform: "Luma",
-      authMethod: "Public organizer/event URL",
-      chapter: "Washington, DC",
-      sourceUrl: "https://example.invalid/calendar",
-      importMode: "Curated review",
-      syncStatus: "Pending review",
-      secretStatus: "No secret required",
-      fitNotes: "Template record for event-source review flow testing.",
-      nextStep: "Manual import approved in demo action"
-    }],
-    collab: [{
-      id: "demo-collab-template",
-      title: "Demo workshop collaborator needed",
-      name: "Demo organizer",
-      category: "Workshop",
-      city: "Madison",
-      description: "Placeholder collaboration request.",
-      email: "demo-collab@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    podcast: [{
-      id: "demo-podcast-template",
-      showName: "Demo builder podcast",
-      host: "Demo host",
-      topics: "Startups, Founder lessons",
-      format: "Interview",
-      lookingFor: "Guests",
-      city: "Atlanta, GA",
-      description: "Placeholder podcast record.",
-      email: "demo-podcast@example.invalid",
-      moderationStatus: "Demo"
-    }],
-    resource: [{
-      id: "demo-resource-template",
-      title: "Demo startup checklist",
-      category: "Checklist",
-      description: "Placeholder resource record for testing only.",
-      link: "https://example.invalid",
-      submittedBy: "Founders & Builders demo",
-      moderationStatus: "Demo"
-    }],
-    report: [],
-    account: [],
-    savedItem: [],
-    adminAction: [{
-      id: "demo-event-source-review-action",
-      targetType: "eventSource",
-      targetId: "demo-event-source-template",
-      targetTitle: "Demo external founder calendar",
-      action: "Event source ready for manual import",
-      recommendedApprovalStatus: "Approved",
-      recommendedSyncStatus: "Pending review",
-      recommendedSecretStatus: "No secret required",
-      importPlan: "Manual import approved",
-      sourcePlatform: "Luma",
-      sourceUrl: "https://example.invalid/calendar",
-      organizerEmail: "demo-source@example.invalid",
-      notes: "Demo-only review action for testing the manual import queue."
-    }],
-    chapter: [],
-    graphEdge: [],
-    conciergeRequest: [],
-    seedTemplate: []
-  };
+  // Without a live directory only the community's own schedule is real, so only events are shown.
+  function localRecords(type) {
+    return type === "event" && window.FBCommunityEvents ? window.FBCommunityEvents.next() : [];
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -584,7 +413,7 @@
   }
 
   function fetchType(type, cb) {
-    var sample = (DEMO[type] || []).map(function (item) { return normalizeRecord(type, item); });
+    var sample = localRecords(type).map(function (item) { return normalizeRecord(type, item); });
     if (!hasBackend) {
       cb(null, sample, true);
       return;
@@ -878,8 +707,9 @@
     records.forEach(function (record) {
       counts[record._type] = (counts[record._type] || 0) + 1;
     });
-    CONTENT_TYPES.forEach(function (type, i) {
-      var angle = (Math.PI * 2 * i) / CONTENT_TYPES.length;
+    var present = CONTENT_TYPES.filter(function (type) { return counts[type]; });
+    present.forEach(function (type, i) {
+      var angle = (Math.PI * 2 * i) / present.length;
       nodes.push({
         id: type,
         label: metaFor(type).plural,
@@ -1587,7 +1417,7 @@
       ["Events", (data.byType.event || []).length],
       ["Resources", (data.byType.resource || []).length]
     ];
-    el.innerHTML = stats.map(function (stat) {
+    el.innerHTML = stats.filter(function (stat) { return stat[1]; }).map(function (stat) {
       return '<div class="stat-card"><p class="stat-card__num">' + stat[1] + '</p><p class="stat-card__label">' + esc(stat[0]) + "</p></div>";
     }).join("");
   }
@@ -1753,7 +1583,7 @@
           type: typeSelect && typeSelect.value,
           chapter: chapterSelect && chapterSelect.value
         }).slice(0, 80);
-        if (metaEl) metaEl.textContent = records.length + (records.length === 1 ? " result" : " results") + (data.isDemo ? " from clearly labeled demo records." : " across the F&B network.");
+        if (metaEl) metaEl.textContent = records.length + (records.length === 1 ? " result" : " results") + (data.isDemo ? " from what is published so far." : " across the F&B network.");
         renderRows(resultsEl, records, q ? "No current records match that search." : "No records are available yet.");
       }
       if (form) form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
@@ -1851,12 +1681,12 @@
       var feed = activityItems(records);
       detailEl.innerHTML =
         '<div class="platform-section__head"><div><h2 class="platform-section__title">' + esc(chapter.label) + '</h2><p class="platform-section__desc">' + esc(chapter.focus) + '</p></div><a class="btn btn--secondary" href="search.html?chapter=' + encodeURIComponent(selected) + '">Search this chapter</a></div>' +
-        '<div class="stat-grid">' +
-          '<div class="stat-card"><p class="stat-card__num">' + records.filter(function (r) { return r._type === "profile"; }).length + '</p><p class="stat-card__label">Members</p></div>' +
-          '<div class="stat-card"><p class="stat-card__num">' + records.filter(function (r) { return r._type === "event"; }).length + '</p><p class="stat-card__label">Events</p></div>' +
-          '<div class="stat-card"><p class="stat-card__num">' + records.filter(function (r) { return r._type === "help" || r._type === "job" || r._type === "collab"; }).length + '</p><p class="stat-card__label">Open asks</p></div>' +
-          '<div class="stat-card"><p class="stat-card__num">' + records.filter(function (r) { return r._type === "mentor" || r._type === "investor"; }).length + '</p><p class="stat-card__label">Guides</p></div>' +
-        "</div>" +
+        '<div class="stat-grid">' + [
+          ["Members", ["profile"]], ["Events", ["event"]], ["Open asks", ["help", "job", "collab"]], ["Guides", ["mentor", "investor"]]
+        ].map(function (stat) {
+          var count = records.filter(function (r) { return stat[1].indexOf(r._type) !== -1; }).length;
+          return count ? '<div class="stat-card"><p class="stat-card__num">' + count + '</p><p class="stat-card__label">' + stat[0] + "</p></div>" : "";
+        }).join("") + "</div>" +
         '<div class="platform-section" style="margin-top:18px"><div class="platform-section__head"><div><h3 class="platform-section__title">Chapter activity</h3><p class="platform-section__desc">Every item points to something a member can do.</p></div></div><div class="activity-feed">' +
         (feed.length ? feed.slice(0, 8).map(function (item) {
           return '<div class="activity-feed__item"><span class="activity-feed__dot"></span><p class="activity-feed__text"><strong>' + esc(item.label) + ':</strong> ' + esc(item.text) + '</p><a class="mini-btn" href="' + esc(item.page) + '">Act</a></div>';

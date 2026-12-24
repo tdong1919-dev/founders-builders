@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "supportedInterfaces": [
     {
-      "url": "https://founders-builders-ux-review.hello978822.chatgpt.site/a2a/founder",
+      "url": "https://founders-and-builders.netlify.app/a2a/founder",
       "protocolBinding": "JSONRPC",
       "protocolVersion": "1.0"
     }

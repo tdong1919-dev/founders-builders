@@ -20,3 +20,8 @@ npm-debug.log*
 
 # Supabase CLI local runtime metadata
 supabase/.temp/
+
+# Website build output and local Netlify link
+site-dist/
+netlify/generated/
+.netlify/

@@ -25,35 +25,16 @@
     return String(str || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var SAMPLE = [
-    {
-      id: "pdemo1", showName: "Founders, Unfiltered", host: "Demo Member A", format: "Interview",
-      topics: "AI, Product, Solo founders", lookingFor: "Guests", city: "Remote",
-      description: "Weekly conversations with early-stage founders about what's actually hard right now.",
-      listenLink: "example.com/listen", email: "ava@example.com", linkedin: "linkedin.com/in/example"
-    },
-    {
-      id: "pdemo2", showName: "The Fundraising Files", host: "Demo Member B", format: "Solo",
-      topics: "Fundraising, Finance, VC", lookingFor: "Sponsors", city: "Atlanta",
-      description: "Short solo episodes breaking down one fundraising concept at a time.",
-      listenLink: "", email: "marcus@example.com", linkedin: "linkedin.com/in/example"
-    },
-    {
-      id: "pdemo3", showName: "Built Different", host: "Demo Member C", format: "Co-hosted",
-      topics: "Marketplaces, Community, Design", lookingFor: "Co-host", city: "Boise",
-      description: "Two co-hosts, one live studio audience, real questions from the local founder community.",
-      listenLink: "example.com/listen", email: "priya@example.com", linkedin: ""
-    }
-  ];
+  /* No live directory is connected yet. Never fill the gap with invented people or listings. */
+  var NO_RECORDS = [];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchPodcasts(cb) {
-    if (!hasBackend) { cb(null, SAMPLE, true); return; }
+    if (!hasBackend) { cb(null, NO_RECORDS, true); return; }
     var cbName = "fbcb_" + Date.now();
     var timer = setTimeout(function () {
       cleanup();
-      cb(new Error("Request timed out"), SAMPLE, true);
+      cb(new Error("Request timed out"), NO_RECORDS, true);
     }, 12000);
     function cleanup() {
       clearTimeout(timer);
@@ -64,12 +45,12 @@
       cleanup();
       var list = res && (res.records || res.profiles);
       if (res && res.ok && Array.isArray(list)) cb(null, list, false);
-      else cb(new Error(res && res.error || "Bad response"), SAMPLE, true);
+      else cb(new Error(res && res.error || "Bad response"), NO_RECORDS, true);
     };
     var script = document.createElement("script");
     script.src = API + (API.indexOf("?") === -1 ? "?" : "&") + "type=" + TYPE
       + "&callback=" + cbName + "&t=" + Date.now();
-    script.onerror = function () { cleanup(); cb(new Error("Network error"), SAMPLE, true); };
+    script.onerror = function () { cleanup(); cb(new Error("Network error"), NO_RECORDS, true); };
     document.body.appendChild(script);
   }
 
@@ -88,13 +69,13 @@
 
     grid.innerHTML = skeletons(6);
 
-    fetchPodcasts(function (err, podcasts, isDemo) {
+    fetchPodcasts(function (err, podcasts) {
       all = podcasts || [];
       if (meta) {
-        meta.textContent = (isDemo ? "Showing sample shows — connect your sheet to go live. " : "")
-          + all.length + (all.length === 1 ? " show" : " shows");
+        meta.textContent = all.length + (all.length === 1 ? " show" : " shows");
       }
       render();
+      window.FBDirectoryEmpty(all.length, err ? "This directory could not load. Please refresh the page to try again." : "No shows are listed yet. Come and tell the community about yours.");
     });
 
     function matches(p) {

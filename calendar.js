@@ -13,7 +13,7 @@
     });
   }
   function initials(name) {
-    var parts = String(name || "?").trim().split(/\s+/);
+    var parts = String(name || "?").replace(/&/g, " ").trim().split(/\s+/);
     return ((parts[0] || "")[0] || "") + ((parts[1] || "")[0] || "");
   }
   function normUrl(u) {
@@ -37,54 +37,16 @@
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var today = new Date();
-  function inDays(n) {
-    var d = new Date(today.getTime() + n * 86400000);
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-  var SAMPLE = [
-    {
-      id: "edemo1", title: "Founder Demo Night", host: "Founders & Builders", category: "Demo Day",
-      city: "Boise, ID", date: inDays(9), time: "6:00 PM MT", location: "Trailhead Boise",
-      description: "Five founders, five minutes each, real feedback from the room.",
-      rsvpLink: "example.com/rsvp", email: "events@example.com", sourcePlatform: "Founders & Builders"
-    },
-    {
-      id: "edemo2", title: "AMA: Raising a Pre-Seed Round", host: "Demo Member B", category: "AMA",
-      city: "Virtual", date: inDays(3), time: "12:00 PM ET", location: "Zoom link on RSVP",
-      description: "Bring your questions about fundraising, term sheets, and investor outreach.",
-      rsvpLink: "example.com/rsvp", email: "marcus@example.com", sourcePlatform: "Luma",
-      sourceName: "Demo external calendar", sourceUrl: "https://example.com/luma-calendar", importStatus: "Approved"
-    },
-    {
-      id: "edemo3", title: "Builders Hack Night", host: "Atlanta Founders", category: "Hack Night",
-      city: "Atlanta, GA", date: inDays(16), time: "6:30 PM ET", location: "Atlanta Tech Village",
-      description: "Bring a laptop and a problem. Ship something small by the end of the night.",
-      rsvpLink: "", email: "hello@example.com"
-    },
-    {
-      id: "edemo4", title: "DC Founders Meetup", host: "Founders & Builders DC", category: "Meetup",
-      city: "Washington, DC", date: inDays(23), time: "6:00 PM ET", location: "Arlington, VA",
-      description: "Monthly meetup for the DC-area chapter — come meet other local founders and builders.",
-      rsvpLink: "example.com/rsvp", email: "dc@example.com", sourcePlatform: "Meetup",
-      sourceName: "Demo partner meetup", sourceUrl: "https://example.com/meetup", importStatus: "Approved"
-    },
-    {
-      id: "edemo5", title: "Madison Founders Coffee", host: "Founders & Builders AL", category: "Meetup",
-      city: "Madison, AL", date: inDays(12), time: "8:30 AM CT", location: "Rocket City Coffee",
-      description: "Casual monthly coffee meetup for the Madison-area founder community.",
-      rsvpLink: "example.com/rsvp", email: "al@example.com"
-    }
-  ];
+  /* ---------- the community's own schedule (community-events.js) ---------- */
+  var SCHEDULE = window.FBCommunityEvents ? window.FBCommunityEvents.upcoming(new Date(), 12) : [];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchEvents(cb) {
-    if (!hasBackend) { cb(null, SAMPLE, true); return; }
+    if (!hasBackend) { cb(null, SCHEDULE); return; }
     var cbName = "fbcb_" + Date.now();
     var timer = setTimeout(function () {
       cleanup();
-      cb(new Error("Request timed out"), SAMPLE, true);
+      cb(new Error("Request timed out"), SCHEDULE);
     }, 12000);
     function cleanup() {
       clearTimeout(timer);
@@ -94,13 +56,13 @@
     window[cbName] = function (res) {
       cleanup();
       var list = res && (res.records || res.profiles);
-      if (res && res.ok && Array.isArray(list)) cb(null, list, false);
-      else cb(new Error(res && res.error || "Bad response"), SAMPLE, true);
+      if (res && res.ok && Array.isArray(list)) cb(null, list);
+      else cb(new Error(res && res.error || "Bad response"), SCHEDULE);
     };
     var script = document.createElement("script");
     script.src = API + (API.indexOf("?") === -1 ? "?" : "&") + "type=" + TYPE
       + "&callback=" + cbName + "&t=" + Date.now();
-    script.onerror = function () { cleanup(); cb(new Error("Network error"), SAMPLE, true); };
+    script.onerror = function () { cleanup(); cb(new Error("Network error"), SCHEDULE); };
     document.body.appendChild(script);
   }
 
@@ -132,15 +94,14 @@
 
     grid.innerHTML = skeletons(6);
 
-    fetchEvents(function (err, events, isDemo) {
+    fetchEvents(function (err, events) {
       all = (events || []).slice().sort(function (a, b) {
         if (!a.date) return 1;
         if (!b.date) return -1;
         return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
       });
       if (meta) {
-        meta.textContent = (isDemo ? "Showing sample events — connect your sheet to go live. " : "")
-          + all.length + (all.length === 1 ? " event" : " events");
+        meta.textContent = onePerSeries(all).length + (onePerSeries(all).length === 1 ? " upcoming event" : " upcoming events") + ". Times are US Eastern.";
       }
       render();
     });
@@ -161,6 +122,16 @@
       return hay.indexOf(q) !== -1;
     }
 
+    // The list shows the next date of a weekly session; the month view shows every date.
+    function onePerSeries(list) {
+      var seen = {};
+      return list.filter(function (e) {
+        if (!e.repeats) return true;
+        if (seen[e.series]) return false;
+        return (seen[e.series] = true);
+      });
+    }
+
     function render() {
       var list = all.filter(matches);
       if (view === "calendar") {
@@ -171,6 +142,7 @@
         return;
       }
       if (calendarView) calendarView.hidden = true;
+      list = onePerSeries(list);
       if (!list.length) {
         grid.innerHTML = "";
         if (empty) empty.hidden = false;
@@ -182,6 +154,11 @@
         el.addEventListener("click", function () {
           var e = all.filter(function (x) { return String(x.id) === el.getAttribute("data-id"); })[0];
           if (e) openModal(e);
+        });
+        el.addEventListener("keydown", function (event) {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          el.click();
         });
       });
     }
@@ -260,6 +237,7 @@
 
   function badges(e) {
     var out = "";
+    if (e.repeats) out += '<span class="badge">' + esc(e.repeats) + "</span>";
     if (e.category) out += '<span class="badge">' + esc(e.category) + "</span>";
     if (e.city) out += '<span class="badge badge--mentor">' + esc(e.city) + "</span>";
     if (e.sourcePlatform && e.sourcePlatform !== "Founders & Builders") {
@@ -332,8 +310,11 @@
       (e.sourceUrl
         ? '<a class="btn btn--lg btn--ghost modal__contact" href="' + esc(normUrl(e.sourceUrl)) + '" target="_blank" rel="noopener noreferrer">View source</a>'
         : "") +
+      (e.detailsPage
+        ? '<a class="btn btn--lg modal__contact" href="' + esc(e.detailsPage) + '">See the details</a>'
+        : "") +
       (e.rsvpLink
-        ? '<a class="btn btn--lg modal__contact" href="' + esc(normUrl(e.rsvpLink)) + '" target="_blank" rel="noopener noreferrer">RSVP' + (e.sourcePlatform && e.sourcePlatform !== "Founders & Builders" ? " on " + esc(e.sourcePlatform) : "") + '</a>'
+        ? '<a class="btn btn--lg modal__contact" href="' + esc(normUrl(e.rsvpLink)) + '" target="_blank" rel="noopener noreferrer">RSVP' + (/(^|\.)meetup\.com\//.test(e.rsvpLink) ? " on Meetup" : e.sourcePlatform && e.sourcePlatform !== "Founders & Builders" ? " on " + esc(e.sourcePlatform) : "") + '</a>'
         : "") +
       (e.email
         ? '<a class="btn btn--lg btn--ghost modal__contact" href="mailto:' + esc(e.email) + "?subject=" + encodeURIComponent("Re: " + e.title) + '">Contact the host</a>'

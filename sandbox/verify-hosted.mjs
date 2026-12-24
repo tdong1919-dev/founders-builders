@@ -7,7 +7,7 @@ process.stdout.write('Ready for sandbox verification JSON on stdin (input is hid
 const args=await new Promise((resolve,reject)=>{let text='';function read(chunk){text+=chunk.toString();if(text.length>20000){reject(Error('Input too large'));return;}if(text.includes('\n')){process.stdin.off('data',read);process.stdin.pause();if(process.stdin.isTTY)process.stdin.setRawMode(false);try{resolve(JSON.parse(text.trim()));}catch{reject(Error('Invalid verification input'));}}}process.stdin.on('data',read);process.stdin.resume();});
 try{
  const origin=new URL(args.url).origin;
- if(origin!=='https://founders-builders-ux-review.hello978822.chatgpt.site')throw Error('Unexpected review origin');
+ if(origin!=='https://founders-and-builders.netlify.app')throw Error('Unexpected review origin');
  let count=0;
  const fetcher=async(url,options)=>{count++;const headers=new Headers(options?.headers);if(args.bearer)headers.set('OAI-Sites-Authorization','Bearer '+args.bearer);return fetch(url,{...options,redirect:'error',headers,signal:AbortSignal.timeout(15000)});};
  for(const decision of [true,false]){

@@ -1,7 +1,8 @@
-export const origin='https://founders-builders-ux-review.hello978822.chatgpt.site';
+// The earlier address stays allowed until it is retired.
+export const origins=['https://founders-and-builders.netlify.app','https://founders-builders-ux-review.hello978822.chatgpt.site'];
 export function createBetaHandler({save,networkHash}){
- return async request=>{const from=request.headers.get('Origin'),headers={'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(from===origin?{'Access-Control-Allow-Origin':origin,Vary:'Origin'}:{})},reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
-  if(from&&from!==origin)return reply({message:'Request origin not allowed.'},403);
+ return async request=>{const from=request.headers.get('Origin'),headers={'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(origins.includes(from)?{'Access-Control-Allow-Origin':from,Vary:'Origin'}:{})},reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
+  if(from&&!origins.includes(from))return reply({message:'Request origin not allowed.'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'content-type'}});
   if(request.method!=='POST')return reply({message:'Use the access request form.'},405);
   if(request.headers.get('Content-Type')?.split(';')[0]!=='application/json')return reply({message:'Invalid request.'},415);

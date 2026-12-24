@@ -26,35 +26,16 @@
     return s === "yes" || s === "true" || s === "1" || s === "on" || s === "y" || s === "virtual";
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var SAMPLE = [
-    {
-      id: "cdemo1", title: "Co-host a founder AMA on fundraising", name: "Demo Member B",
-      category: "AMA", format: "Virtual", city: "Virtual",
-      description: "Looking for a co-host with product or growth experience to balance out the finance angle.",
-      email: "marcus@example.com", linkedin: "linkedin.com/in/example"
-    },
-    {
-      id: "cdemo2", title: "Cross-promote our newsletters", name: "Demo Member C",
-      category: "Cross-promotion", format: "", city: "Remote",
-      description: "I write a weekly newsletter for early-stage marketplace founders, ~2k subscribers. Open to a swap.",
-      email: "priya@example.com", linkedin: ""
-    },
-    {
-      id: "cdemo3", title: "Run a hands-on pricing workshop", name: "Demo Member A",
-      category: "Workshop", format: "", city: "Boise",
-      description: "Want to co-run an in-person workshop on pricing for SaaS founders. Looking for a co-facilitator.",
-      email: "ava@example.com", linkedin: "linkedin.com/in/example"
-    }
-  ];
+  /* No live directory is connected yet. Never fill the gap with invented people or listings. */
+  var NO_RECORDS = [];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchCollabs(cb) {
-    if (!hasBackend) { cb(null, SAMPLE, true); return; }
+    if (!hasBackend) { cb(null, NO_RECORDS, true); return; }
     var cbName = "fbcb_" + Date.now();
     var timer = setTimeout(function () {
       cleanup();
-      cb(new Error("Request timed out"), SAMPLE, true);
+      cb(new Error("Request timed out"), NO_RECORDS, true);
     }, 12000);
     function cleanup() {
       clearTimeout(timer);
@@ -65,12 +46,12 @@
       cleanup();
       var list = res && (res.records || res.profiles);
       if (res && res.ok && Array.isArray(list)) cb(null, list, false);
-      else cb(new Error(res && res.error || "Bad response"), SAMPLE, true);
+      else cb(new Error(res && res.error || "Bad response"), NO_RECORDS, true);
     };
     var script = document.createElement("script");
     script.src = API + (API.indexOf("?") === -1 ? "?" : "&") + "type=" + TYPE
       + "&callback=" + cbName + "&t=" + Date.now();
-    script.onerror = function () { cleanup(); cb(new Error("Network error"), SAMPLE, true); };
+    script.onerror = function () { cleanup(); cb(new Error("Network error"), NO_RECORDS, true); };
     document.body.appendChild(script);
   }
 
@@ -91,13 +72,13 @@
 
     grid.innerHTML = skeletons(6);
 
-    fetchCollabs(function (err, collabs, isDemo) {
+    fetchCollabs(function (err, collabs) {
       all = collabs || [];
       if (meta) {
-        meta.textContent = (isDemo ? "Showing sample collabs — connect your sheet to go live. " : "")
-          + all.length + (all.length === 1 ? " open collab" : " open collabs");
+        meta.textContent = all.length + (all.length === 1 ? " open collab" : " open collabs");
       }
       render();
+      window.FBDirectoryEmpty(all.length, err ? "This directory could not load. Please refresh the page to try again." : "No collaborations are listed yet. Start a project and invite someone in.");
     });
 
     function matches(c) {

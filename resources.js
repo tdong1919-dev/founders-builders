@@ -22,32 +22,47 @@
     return ((parts[0] || "")[0] || "") + ((parts[1] || "")[0] || "");
   }
 
-  /* ---------- sample data (used when no backend is configured) ---------- */
-  var SAMPLE = [
+  /* ---------- starter library: real public resources, checked December 2026 ---------- */
+  var STARTER = [
     {
-      id: "rdemo1", title: "Seed Deck Template", category: "Template",
-      description: "A 12-slide pitch deck template covering problem, solution, traction, and ask.",
-      link: "example.com/deck-template", submittedBy: "Demo Advisor D"
+      id: "sba-plan", title: "Plan your business", category: "Startup Guide",
+      description: "Market research, a business plan and startup costs, explained step by step.",
+      link: "https://www.sba.gov/business-guide/plan-your-business", source: "U.S. Small Business Administration"
     },
     {
-      id: "rdemo2", title: "Cold Outreach Prompt Pack", category: "AI Prompt",
-      description: "A set of prompts for drafting cold intro emails to investors and customers.",
-      link: "example.com/prompts", submittedBy: "Demo Member A"
+      id: "sba-launch", title: "Launch your business", category: "Startup Guide",
+      description: "Choose a structure, register, and sort out tax IDs, licenses and a bank account.",
+      link: "https://www.sba.gov/business-guide/launch-your-business", source: "U.S. Small Business Administration"
     },
     {
-      id: "rdemo3", title: "Startup Grant Database", category: "Grant Database",
-      description: "A running list of non-dilutive grants for early-stage founders, sorted by industry.",
-      link: "example.com/grants", submittedBy: "Demo Member C"
+      id: "score-mentor", title: "Find a free mentor", category: "Other",
+      description: "Free business mentoring and workshops from volunteer mentors across the United States.",
+      link: "https://www.score.org/", source: "SCORE"
+    },
+    {
+      id: "yc-pitch", title: "How to pitch your company", category: "Playbook",
+      description: "Explain what you do clearly and simply. Useful practice for our pitch competition.",
+      link: "https://www.ycombinator.com/library/4b-how-to-pitch-your-company", source: "Y Combinator"
+    },
+    {
+      id: "yc-seed", title: "A guide to seed fundraising", category: "Playbook",
+      description: "When to raise, how much, and how early funding rounds work.",
+      link: "https://www.ycombinator.com/library/4A-a-guide-to-seed-fundraising", source: "Y Combinator"
+    },
+    {
+      id: "sbir", title: "About SBIR and STTR", category: "Grant Database",
+      description: "Federal research and development funding for small businesses that does not take equity.",
+      link: "https://www.sbir.gov/about", source: "SBIR.gov"
     }
   ];
 
   /* ---------- JSONP fetch (bypasses CORS for reads) ---------- */
   function fetchResources(cb) {
-    if (!hasBackend) { cb(null, SAMPLE, true); return; }
+    if (!hasBackend) { cb(null, STARTER, true); return; }
     var cbName = "fbcb_" + Date.now();
     var timer = setTimeout(function () {
       cleanup();
-      cb(new Error("Request timed out"), SAMPLE, true);
+      cb(new Error("Request timed out"), STARTER, true);
     }, 12000);
     function cleanup() {
       clearTimeout(timer);
@@ -58,12 +73,12 @@
       cleanup();
       var list = res && (res.records || res.profiles);
       if (res && res.ok && Array.isArray(list)) cb(null, list, false);
-      else cb(new Error(res && res.error || "Bad response"), SAMPLE, true);
+      else cb(new Error(res && res.error || "Bad response"), STARTER, true);
     };
     var script = document.createElement("script");
     script.src = API + (API.indexOf("?") === -1 ? "?" : "&") + "type=" + TYPE
       + "&callback=" + cbName + "&t=" + Date.now();
-    script.onerror = function () { cleanup(); cb(new Error("Network error"), SAMPLE, true); };
+    script.onerror = function () { cleanup(); cb(new Error("Network error"), STARTER, true); };
     document.body.appendChild(script);
   }
 
@@ -82,11 +97,10 @@
 
     grid.innerHTML = skeletons(6);
 
-    fetchResources(function (err, resources, isDemo) {
+    fetchResources(function (err, resources) {
       all = resources || [];
       if (meta) {
-        meta.textContent = (isDemo ? "Showing sample resources — connect your sheet to go live. " : "")
-          + all.length + (all.length === 1 ? " resource" : " resources");
+        meta.textContent = all.length + (all.length === 1 ? " resource" : " resources");
       }
       render();
     });
@@ -96,7 +110,7 @@
       if (cat && r.category !== cat) return false;
       var q = (searchInput && searchInput.value || "").trim().toLowerCase();
       if (!q) return true;
-      var hay = [r.title, r.category, r.description, r.submittedBy].join(" ").toLowerCase();
+      var hay = [r.title, r.category, r.description, r.source, r.submittedBy].join(" ").toLowerCase();
       return hay.indexOf(q) !== -1;
     }
 
@@ -122,6 +136,7 @@
           '<div class="avatar">' + esc(initials(r.title).toUpperCase()) + "</div>" +
           '<div>' +
             '<h3 class="pcard__name">' + esc(r.title) + "</h3>" +
+            (r.source ? '<p class="pcard__biz">' + esc(r.source) + "</p>" : "") +
             (r.submittedBy ? '<p class="pcard__biz">Shared by ' + esc(r.submittedBy) + "</p>" : "") +
           "</div>" +
         "</div>" +
