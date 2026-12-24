@@ -1,5 +1,5 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-const context={window:{}};vm.runInNewContext(fs.readFileSync(new URL('../cloud-config.js',import.meta.url),'utf8'),context);const config=context.window.FB_CLOUD_CONFIG,origin='https://founders-and-builders.netlify.app';let requests=0;
+const context={window:{}};vm.runInNewContext(fs.readFileSync(new URL('../cloud-config.js',import.meta.url),'utf8'),context);const config=context.window.FB_CLOUD_CONFIG,origin='https://community.foundersandbuilders.workers.dev';let requests=0;
 async function send(path,body,extra={}){requests++;return fetch(config.url+path,{method:body?'POST':'GET',headers:{apikey:config.publishableKey,'Content-Type':'application/json',Origin:origin,...extra},...(body?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(15000)});}
 try{
  const unauth=await send('/functions/v1/fb-collaboration',{operation:'list',params:{}});assert.equal(unauth.status,401);assert.equal(unauth.headers.get('access-control-allow-origin'),origin);console.log('Anonymous collaboration data denied: PASS');

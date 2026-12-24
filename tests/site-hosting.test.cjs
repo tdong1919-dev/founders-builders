@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const root=path.join(__dirname,'..'),NEW='https://founders-and-builders.netlify.app',EARLIER='https://founders-builders-ux-review.hello978822.chatgpt.site';
+const root=path.join(__dirname,'..'),NEW='https://community.foundersandbuilders.workers.dev',EARLIER='https://founders-builders-ux-review.hello978822.chatgpt.site';
 async function built(t){
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'fb-site-'));t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
  const out=path.join(temp,'site'),generated=path.join(temp,'generated'),{buildSite}=await import('../scripts/build-site.mjs');buildSite({root,out,generated});
@@ -25,10 +25,18 @@ test('access requests work from the new and earlier addresses and no other',asyn
  const {createBetaHandler}=await import('../supabase/functions/fb-beta-access/handler.mjs'),handler=createBetaHandler({save:async()=>true,networkHash:async()=>'x'});
  const send=Origin=>handler(new Request('https://example.test/access',{method:'POST',headers:{'Content-Type':'application/json',Origin},body:JSON.stringify({email:'person@example.invalid',role:'both',consent:true})}));
  for(const origin of [NEW,EARLIER]){const r=await send(origin);assert.equal(r.status,200);assert.equal(r.headers.get('access-control-allow-origin'),origin);}
- for(const origin of ['https://deploy-preview-1--founders-and-builders.netlify.app','https://founders-and-builders.netlify.app.evil.test']){const r=await send(origin);assert.equal(r.status,403);assert.equal(r.headers.get('access-control-allow-origin'),null);}
+ for(const origin of ['https://deploy-preview-1--community.foundersandbuilders.workers.dev','https://community.foundersandbuilders.workers.dev.evil.test']){const r=await send(origin);assert.equal(r.status,403);assert.equal(r.headers.get('access-control-allow-origin'),null);}
 });
 test('sign-in emails and requests return people to the new address',()=>{
  const read=f=>fs.readFileSync(path.join(root,f),'utf8'),index=read('supabase/functions/fb-collaboration/index.ts');
  assert.ok(index.includes("redirect_to='+encodeURIComponent('"+NEW+"/cloud-workspace.html')"));
  assert.ok(read('supabase/functions/fb-auth-email/handler.mjs').includes("WORKSPACE='"+NEW+"/cloud-workspace.html'"));
+});
+test('the Cloudflare adapter serves the homepage, short links and server routes',async t=>{
+ const {settings}=await built(t),dir=path.join(root,'sandbox/generated'),had=fs.existsSync(dir);
+ if(!had){fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'site-settings.mjs'),'export default '+JSON.stringify(settings));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));}
+ const worker=(await import('../cloudflare/worker.mjs')).default,asked=[],env={ASSETS:{fetch:async r=>{asked.push(new URL(r.url).pathname);return new Response('home');}}},get=p=>worker.fetch(new Request(NEW+p),env);
+ assert.equal(await (await get('/')).text(),'home');assert.deepEqual(asked,['/index.html']);
+ const contact=await get('/contact');assert.equal(contact.status,302);assert.equal(contact.headers.get('location'),NEW+'/questions.html');
+ assert.equal((await (await get('/a2a/sandbox-agent-card.json')).json()).supportedInterfaces[0].url,NEW+'/a2a/founder');assert.equal((await get('/README.md')).status,404);
 });

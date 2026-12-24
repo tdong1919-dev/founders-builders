@@ -1,5 +1,5 @@
 /* Minimal external client for the deployed owner-handoff pilot. No storage, logging, redirects or automatic retries. */
-export const cardUrl='https://founders-and-builders.netlify.app/.well-known/agent-card.json';
+export const cardUrl='https://community.foundersandbuilders.workers.dev/.well-known/agent-card.json';
 export const endpoint='https://ijvokvffhcvakaultzfk.supabase.co/functions/v1/fb-collaboration/a2a';
 export function createPilotClient({credential='',fetcher=fetch,uuid=()=>crypto.randomUUID()}={}){
  let token=credential,closed=false;
