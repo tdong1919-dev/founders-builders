@@ -6,7 +6,7 @@ const {Webhook}=createRequire(require.resolve('../supabase/functions/fb-auth-ema
 const secret='whsec_'+randomBytes(32).toString('base64');
 const verifier=new Webhook(secret),fakeHash='a'.repeat(56);
 const target='https://ijvokvffhcvakaultzfk.supabase.co/functions/v1/fb-auth-email';
-function event(type='magiclink') {return {user:{email:'owner@example.invalid',new_email:'new@example.invalid',user_metadata:{arbitrary:'NEVER INCLUDE THIS PRIVATE BIO'}},email_data:{email_action_type:type,token:'12345678',token_hash:fakeHash,token_new:'87654321',token_hash_new:'b'.repeat(56),site_url:'https://founders-and-builders.netlify.app/cloud-workspace.html',redirect_to:'https://founders-and-builders.netlify.app/cloud-workspace.html'}};}
+function event(type='magiclink') {return {user:{email:'owner@example.invalid',new_email:'new@example.invalid',user_metadata:{arbitrary:'NEVER INCLUDE THIS PRIVATE BIO'}},email_data:{email_action_type:type,token:'12345678',token_hash:fakeHash,token_new:'87654321',token_hash_new:'b'.repeat(56),site_url:'https://community.foundersandbuilders.workers.dev/cloud-workspace.html',redirect_to:'https://community.foundersandbuilders.workers.dev/cloud-workspace.html'}};}
 function signed(payload=event(),options={}) {
  const id=options.id||'msg_test_1',date=options.date||new Date(),raw=options.raw||JSON.stringify(payload);
  return new Request(target,{method:'POST',headers:{'Content-Type':'application/json','webhook-id':id,'webhook-timestamp':String(Math.floor(date.getTime()/1000)),'webhook-signature':options.signature||verifier.sign(id,date,raw)},body:raw});

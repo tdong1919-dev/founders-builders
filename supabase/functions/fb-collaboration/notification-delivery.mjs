@@ -1,4 +1,4 @@
-const origin='https://founders-and-builders.netlify.app';
+const origin='https://community.foundersandbuilders.workers.dev';
 const encode=s=>btoa(s).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 const decode=s=>atob(s.replaceAll('-','+').replaceAll('_','/'));
 const enc=new TextEncoder();

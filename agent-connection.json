@@ -1,12 +1,12 @@
 {
   "name": "Founders & Builders",
   "status": "MCP endpoint deployed; external client acceptance pending",
-  "connection_page": "https://founders-and-builders.netlify.app/connect-agent.html",
-  "existing_commands": "https://founders-and-builders.netlify.app/agent-workspace.json",
+  "connection_page": "https://community.foundersandbuilders.workers.dev/connect-agent.html",
+  "existing_commands": "https://community.foundersandbuilders.workers.dev/agent-workspace.json",
   "a2a": {
     "available": true,
     "stage": "Private owner-handoff pilot deployed; external JIDOKA EA acceptance pending",
-    "card": "https://founders-and-builders.netlify.app/.well-known/agent-card.json",
+    "card": "https://community.foundersandbuilders.workers.dev/.well-known/agent-card.json",
     "protocolVersion": "1.0",
     "methods": [
       "SendMessage",
@@ -14,7 +14,7 @@
       "CancelTask"
     ],
     "permission": "A new owner-issued grant must explicitly allow coordinate. Existing grants are unchanged.",
-    "quickstart": "https://founders-and-builders.netlify.app/agent-quickstart.json"
+    "quickstart": "https://community.foundersandbuilders.workers.dev/agent-quickstart.json"
   },
   "privacy": "No private records in discovery metadata. Credential holders cannot globally list projects or profiles.",
   "billing": "No payments, escrow, payouts, or economic commitments are implemented.",
@@ -29,7 +29,7 @@
     "mutation_retries": "Supply a unique requestKey UUID per intended action; reuse for the same retry only"
   },
   "chatgpt": {
-    "endpoint": "https://founders-and-builders.netlify.app/mcp",
+    "endpoint": "https://community.foundersandbuilders.workers.dev/mcp",
     "scope": "Public connection guidance, Agent Card, and explicitly opted-in public cards only. No private records or task execution.",
     "tools": [
       "get_founders_builders_connection",

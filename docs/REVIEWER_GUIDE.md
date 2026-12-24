@@ -6,7 +6,7 @@ This guide helps public readers and application reviewers inspect Founders & Bui
 
 Founders need direction and practical help; builders need accessible contributions, relationships, and honest evidence of work. A directory alone does not resolve the handoff. The product evolved toward discovery → interest → agreement → delivery → feedback → separately approved credit.
 
-Start with the [README](../README.md), [roadmap](../ROADMAP.md), and [fictional tour](https://founders-and-builders.netlify.app/quick-tour.html). Fictional examples are not testimonials or adoption evidence.
+Start with the [README](../README.md), [roadmap](../ROADMAP.md), and [fictional tour](https://community.foundersandbuilders.workers.dev/quick-tour.html). Fictional examples are not testimonials or adoption evidence.
 
 ## Review path
 

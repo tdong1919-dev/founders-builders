@@ -1,5 +1,5 @@
 /* Server-rendered discovery. Reads only the existing explicitly public card API. */
-export function createPublicDirectory({fetcher=fetch,origin='https://founders-and-builders.netlify.app',maxPages=10}={}){
+export function createPublicDirectory({fetcher=fetch,origin='https://community.foundersandbuilders.workers.dev',maxPages=10}={}){
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function clean(c,kind){
   const opportunities=kind==='opportunities',minutes=opportunities?c?.minutes:c?.maxMinutes;
@@ -64,7 +64,7 @@ export function createPublicDirectory({fetcher=fetch,origin='https://founders-an
 }
 
 /* Public people/project details use reviewed snapshots, never raw private profiles. */
-export function createPeopleDirectory({fetcher=fetch,origin='https://founders-and-builders.netlify.app'}={}){
+export function createPeopleDirectory({fetcher=fetch,origin='https://community.foundersandbuilders.workers.dev'}={}){
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const safe=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}};
  async function read(kind,offset=0,filters={}){const r=await fetcher('https://ijvokvffhcvakaultzfk.supabase.co/functions/v1/fb-collaboration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operation:'discoverPublic',params:{kind,limit:20,offset,...filters}}),redirect:'manual',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();const d=(await r.json()).data;if(!Array.isArray(d?.items)||d.items.length>20||d.nextOffset!==null&&(!Number.isInteger(d.nextOffset)||d.nextOffset<=offset||d.nextOffset>5000))throw Error();return d;}

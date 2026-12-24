@@ -1,5 +1,5 @@
 // The earlier address stays allowed until it is retired.
-export const origins=['https://founders-and-builders.netlify.app','https://founders-builders-ux-review.hello978822.chatgpt.site'];
+export const origins=['https://community.foundersandbuilders.workers.dev','https://founders-builders-ux-review.hello978822.chatgpt.site'];
 export function createBetaHandler({save,networkHash}){
  return async request=>{const from=request.headers.get('Origin'),headers={'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(origins.includes(from)?{'Access-Control-Allow-Origin':from,Vary:'Origin'}:{})},reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
   if(from&&!origins.includes(from))return reply({message:'Request origin not allowed.'},403);

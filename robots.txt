@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Indexing is controlled per page; private access is enforced by authentication.
-Sitemap: https://founders-and-builders.netlify.app/sitemap.xml
+Sitemap: https://community.foundersandbuilders.workers.dev/sitemap.xml
