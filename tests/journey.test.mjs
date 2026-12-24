@@ -2,16 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-const {COUNT, PAPER, shapes, place, words} = createRequire(import.meta.url)('../home-journey.js');
+const {COUNT, shapes, place, words} = createRequire(import.meta.url)('../journey.js');
 
-test('every scene has a light and a complete, drawable shape', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+test('every scene on the home and pitch pages names a complete, drawable shape', async () => {
   const forms = shapes();
-  assert.equal((html.match(/<section class="scene/g) || []).length, PAPER.length);
-  assert.equal(forms.length, PAPER.length);
-  for (const form of forms) {
-    assert.equal(form.length, COUNT);
-    assert.ok(form.every(([x, y]) => Math.abs(x) < 1.3 && Math.abs(y) < 1.3));
+  for (const name of ['index.html', 'pitch.html']) {
+    const html = await readFile(new URL('../' + name, import.meta.url), 'utf8');
+    const scenes = html.match(/<section class="scene/g) || [], named = [...html.matchAll(/<section class="scene[^"]*" data-shape="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(named.length, scenes.length, name);
+    assert.ok(named.length > 1 && named.every(shape => forms[shape]), name);
+    assert.match(html, /id="journeyDots"/); assert.match(html, /id="journeyMotion"/); assert.match(html, /src="journey\.js"/);
+  }
+  for (const [name, form] of Object.entries(forms)) {
+    assert.equal(form.length, COUNT, name);
+    assert.ok(form.every(([x, y]) => Math.abs(x) < 1.3 && Math.abs(y) < 1.3), name);
   }
 });
 test('scrolling moves through the scenes in order, and words are rarely missing', () => {
@@ -24,7 +28,7 @@ test('scrolling moves through the scenes in order, and words are rarely missing'
   tops.forEach((top, i) => { const at = place(tops.map(t => t - top - (i ? view * .2 : 0)), view); assert.equal(at, i); assert.equal(words(at, i), 1); });
 });
 test('the page stays readable without the script and makes no requests', async () => {
-  const css = await readFile(new URL('../home.css', import.meta.url), 'utf8'), js = await readFile(new URL('../home-journey.js', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../journey.css', import.meta.url), 'utf8'), js = await readFile(new URL('../journey.js', import.meta.url), 'utf8');
   assert.match(css, /\.is-flowing \.scene--night\{color/);
   assert.doesNotMatch(css, /(^|\n)\.scene[^{]*\{[^}]*opacity:0/);
   assert.match(js, /prefers-reduced-motion/);
