@@ -1,0 +1,34 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const root=path.join(__dirname,'..'),NEW='https://founders-and-builders.netlify.app',EARLIER='https://founders-builders-ux-review.hello978822.chatgpt.site';
+async function built(t){
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'fb-site-'));t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+ const out=path.join(temp,'site'),generated=path.join(temp,'generated'),{buildSite}=await import('../scripts/build-site.mjs');buildSite({root,out,generated});
+ return {out,settings:(await import(path.join(generated,'site-settings.mjs'))).default};
+}
+test('the published folder holds public files only and never the sandbox signing value',async t=>{
+ const {out,settings}=await built(t),names=fs.readdirSync(out,{recursive:true}).map(String);
+ for(const wanted of ['index.html','pitch.html','community-events.js','.well-known/agent-card.json','assets/brand/fb-connection-mark.svg'])assert.ok(names.includes(wanted),wanted);
+ for(const name of names)assert.ok(!/\.(mjs|md|ts|sql|py|toml|cjs)$|^(supabase|tests|server|scripts|sandbox|docs|netlify|node_modules)(\/|$)/.test(name),name);
+ assert.match(settings.sandboxSecret,/^[a-f0-9]{64}$/);
+ for(const name of names){const file=path.join(out,name);if(fs.statSync(file).isFile())assert.ok(!fs.readFileSync(file).includes(settings.sandboxSecret),name);}
+});
+test('server routes answer directories, profiles, discovery and the fictional sandbox',async t=>{
+ const {settings}=await built(t),{createSiteRoutes}=await import('../sandbox/site-routes.mjs');
+ const handle=createSiteRoutes({...settings,fetcher:async()=>Response.json({data:{items:[],nextOffset:null}})}),get=(p,o)=>handle(new Request(NEW+p,o));
+ for(const p of ['/opportunities','/opportunities/','/builders','/builders/?skills=design','/people/']){const r=await get(p);assert.equal(r.status,200,p);assert.match(await r.text(),/<main/);}
+ assert.equal((await get('/opportunities/missing')).status,404);assert.equal((await get('/elsewhere')).status,404);
+ const tools=await (await get('/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})})).json();assert.equal(tools.result.tools.length,4);
+ const {create}=require('../a2a-sandbox-client.js'),client=create({fetcher:(u,o)=>handle(new Request(u,o)),origin:NEW,uuid:()=>crypto.randomUUID(),onEvent(){}});
+ await client.start();assert.equal((await client.decide(true)).phase,'prepared');
+});
+test('access requests work from the new and earlier addresses and no other',async()=>{
+ const {createBetaHandler}=await import('../supabase/functions/fb-beta-access/handler.mjs'),handler=createBetaHandler({save:async()=>true,networkHash:async()=>'x'});
+ const send=Origin=>handler(new Request('https://example.test/access',{method:'POST',headers:{'Content-Type':'application/json',Origin},body:JSON.stringify({email:'person@example.invalid',role:'both',consent:true})}));
+ for(const origin of [NEW,EARLIER]){const r=await send(origin);assert.equal(r.status,200);assert.equal(r.headers.get('access-control-allow-origin'),origin);}
+ for(const origin of ['https://deploy-preview-1--founders-and-builders.netlify.app','https://founders-and-builders.netlify.app.evil.test']){const r=await send(origin);assert.equal(r.status,403);assert.equal(r.headers.get('access-control-allow-origin'),null);}
+});
+test('sign-in emails and requests return people to the new address',()=>{
+ const read=f=>fs.readFileSync(path.join(root,f),'utf8'),index=read('supabase/functions/fb-collaboration/index.ts');
+ assert.ok(index.includes("redirect_to='+encodeURIComponent('"+NEW+"/cloud-workspace.html')"));
+ assert.ok(read('supabase/functions/fb-auth-email/handler.mjs').includes("WORKSPACE='"+NEW+"/cloud-workspace.html'"));
+});

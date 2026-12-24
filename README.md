@@ -8,7 +8,7 @@ Founders & Builders is a living network for people building projects, experience
 
 Our long-term direction is a human-controlled, agent-accessible collaboration platform for the emerging **A2A economy and Web3 ecosystem**. Today, it is an approval-based web application with private collaboration, opt-in public discovery, and bounded agent interfaces. Blockchain, tokens, wallets, on-chain reputation, and permissionless agent commerce are **not implemented**.
 
-[Explore the beta](https://founders-builders-ux-review.hello978822.chatgpt.site/) · [Roadmap](ROADMAP.md) · [Public Project](https://github.com/users/tdong1919-dev/projects/4) · [Reviewer guide](docs/REVIEWER_GUIDE.md) · [Contributing](CONTRIBUTING.md)
+[Explore the beta](https://founders-and-builders.netlify.app/) · [Roadmap](ROADMAP.md) · [Public Project](https://github.com/users/tdong1919-dev/projects/4) · [Reviewer guide](docs/REVIEWER_GUIDE.md) · [Contributing](CONTRIBUTING.md)
 
 ## One journey, two perspectives
 

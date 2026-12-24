@@ -1,7 +1,7 @@
 /* Auth email only. Signed Supabase webhooks; no application data, storage, or browser access. */
 import {magicLink,reauthentication} from './templates.mjs';
 export const AUTH_URL='https://ijvokvffhcvakaultzfk.supabase.co';
-export const WORKSPACE='https://founders-builders-ux-review.hello978822.chatgpt.site/cloud-workspace.html';
+export const WORKSPACE='https://founders-and-builders.netlify.app/cloud-workspace.html';
 export const FROM='Founders & Builders <founders@jidokagroup.com>';
 export const REPLY_TO='support@getjidoka.com';
 const MAX_BODY=131072;

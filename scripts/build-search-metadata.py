@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 import argparse,re,json,html
 root=Path(__file__).resolve().parent.parent
-args=argparse.ArgumentParser();args.add_argument('--site-url',default='https://founders-builders-ux-review.hello978822.chatgpt.site');opts=args.parse_args();u=urlsplit(opts.site_url)
+args=argparse.ArgumentParser();args.add_argument('--site-url',default='https://founders-and-builders.netlify.app');opts=args.parse_args();u=urlsplit(opts.site_url)
 if u.scheme!='https' or not u.netloc or u.path not in ('','/') or u.query or u.fragment:raise SystemExit('Use an HTTPS origin without path, query or fragment.')
 origin=opts.site_url.rstrip('/')
 public={'index.html','about.html','for-founders.html','for-builders.html','questions.html','beta-access.html','community.html','projects.html','profiles.html','first-contribution-guide.html','connect-agent.html','quick-tour.html','resources.html','mentors.html','business.html','calendar.html','pitch.html','chapters.html','jobs.html','marketplace.html','podcasts.html','funding.html','help.html','collaborate.html','privacy.html','terms.html','guidelines.html'}
