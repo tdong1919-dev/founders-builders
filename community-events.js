@@ -16,13 +16,13 @@
   var WEEKLY = [
     {
       id: "scale-up-sunday", weekday: 0, title: "Scale Up Sunday", category: "Office Hours",
-      city: "Virtual", time: "2:00–3:00 PM ET", location: "Online, in our Discord General voice room",
+      city: "Virtual", time: "2:00–3:00 PM ET", location: "Online on Google Meet. Sessions are recorded.",
       description: "Bring one problem that is holding your business back. We work through one or two member examples and leave with a next step to test.",
       rsvpLink: LINKS.meetupEvents
     },
     {
       id: "late-night-code-connect", weekday: 2, title: "Late Night Code & Connect", category: "Meetup",
-      city: "Virtual", time: "8:30–9:30 PM ET", location: "Online, in our Discord General voice room",
+      city: "Virtual", time: "8:30–9:30 PM ET", location: "Online on Google Meet. Sessions are recorded.",
       description: "A weekly conversation for founders, developers and creators. Bring what you’re building, one useful question, and something you can help with.",
       rsvpLink: LINKS.meetupEvents
     }

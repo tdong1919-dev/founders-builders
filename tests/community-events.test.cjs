@@ -11,6 +11,11 @@ test('dated events stay through their day in Eastern time, then drop off',()=>{
  const has=when=>events.next(new Date(when)).some(e=>e.id==='pitch-competition-2027');
  assert.equal(has('2027-02-28T04:59:00Z'),true);assert.equal(has('2027-02-28T05:01:00Z'),false);
 });
+test('weekly sessions are described as recorded Google Meet calls everywhere',()=>{
+ for(const e of events.next().filter(e=>e.repeats))assert.match(e.location,/Google Meet.*recorded/);
+ for(const f of ['calendar.html','questions.html'])assert.match(fs.readFileSync(f,'utf8'),/Google Meet[^<]*recorded/,f);
+ for(const f of ['community-events.js','calendar.html','questions.html'])assert.doesNotMatch(fs.readFileSync(f,'utf8'),/voice room/i,f);
+});
 test('events are sorted, have unique IDs and link to a real destination',()=>{
  const list=events.upcoming(new Date('2026-12-24T17:00:00Z'));
  assert.deepEqual(list.map(e=>e.date),list.map(e=>e.date).sort());assert.equal(new Set(list.map(e=>e.id)).size,list.length);
