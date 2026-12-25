@@ -34,3 +34,12 @@ test('the owner hears about each new request privately, and a failed alert never
  for(const outcome of ['approved','none']){sent.length=0;await send(make(outcome),ask);assert.ok(!sent.some(m=>m.to[0]==='owner@example.test'),outcome);}
  const failed=await send(make('received',{alertOwner:async()=>{throw Error('down');}}),ask);assert.equal((await failed.json()).received,true);await assert.rejects(createMailer({apiKey:'re_test'}).alertOwner(ask),/Owner address missing/);
 });
+test('replies can also reach a second private inbox, for join and sign-in emails alike',async()=>{
+ const join=await import('../supabase/functions/fb-beta-access/emails.mjs'),auth=await import('../supabase/functions/fb-auth-email/handler.mjs'),support='support@getjidoka.com';
+ for(const {replyTo} of [join,auth]){assert.deepEqual(replyTo(' second@example.test '),[support,'second@example.test']);for(const bad of [undefined,null,'','not an address','a@b.co, c@d.co','A <a@b.co>','a@b.co\nBcc: c@d.co',support,'Support@GetJidoka.com'])assert.deepEqual(replyTo(bad),[support]);}
+ const sent=[],mailer=join.createMailer({apiKey:'re_test',ownerAddress:'owner@example.test',replyAlso:'second@example.test',fetcher:async(u,o)=>{sent.push(JSON.parse(o.body));return new Response('{}');}});
+ await mailer.sendMail('received','new@example.test');await mailer.alertOwner({email:'new@example.test',role:'founder',need:'Help'});
+ assert.deepEqual(sent[0].reply_to,[support,'second@example.test']);assert.deepEqual(sent[0].to,['new@example.test']);assert.deepEqual(sent[1].reply_to,['new@example.test']);
+ const payload={user:{email:'new@example.test'},email_data:{email_action_type:'magiclink',token:'123456',token_hash:'abcdefghijklmnop1234'}};
+ const [mail]=auth.messages(payload,'second@example.test');assert.deepEqual(mail.reply_to,[support,'second@example.test']);assert.doesNotMatch(mail.html+mail.text,/second@example/);
+});

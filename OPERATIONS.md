@@ -77,3 +77,7 @@ To change the address again, run `python3 scripts/build-search-metadata.py --sit
 ## Owner alerts for new requests to join
 
 `fb-beta-access` sends the owner a plain-text note about each new request. The address is the Supabase Edge secret `FB_OWNER_ALERT_TO`; keep it out of this repository. Replying to the note writes to the person who asked. If the secret is missing, requests are still saved and confirmed, and the log shows `fb-owner-alert-unconfirmed`.
+
+## Where replies to our emails go
+
+Replies to join, pitch-list and sign-in emails go to support@getjidoka.com. If the Supabase Edge secret `FB_REPLY_ALSO_TO` holds a valid address, replies go there too. Anyone who gets one of these emails can see both addresses. Keep the second address out of this repository. To stop using it, delete the secret; no code change is needed. The support address shown on the website and inside emails doesn't change.
