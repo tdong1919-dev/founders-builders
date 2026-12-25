@@ -1,7 +1,10 @@
-/* Perspective only. All three sections remain visible; no work or approvals are performed. */
+/* Switches whose side the example is told from. All three steps stay on the page and nothing is sent. */
 (function(){
  'use strict';const $=id=>document.getElementById(id);
- const copy={founder:['You bring the project. A builder helps move it forward.','You’re building a customer-feedback tool. Alex can review the onboarding prototype.','You propose the scope. Alex confirms it before starting.','You receive practical improvements and a new connection. Alex gains experience and approved credit.'],builder:['You bring your skills. A founder gives them a useful place to grow.','You’re Alex, building design and research experience. A founder needs fresh eyes on an onboarding prototype.','You review the scope and confirm it before starting. Then you share your three suggestions.','You gain experience, feedback, and approved credit. The founder gets useful improvements and a new connection.']};
+ const copy={
+  founder:['You’re Maria. You know cakes. You don’t know websites.','You write: “I need a page where customers can order a cake.” We suggest Alex, who builds simple websites and has a free evening.','You talk first. Then you both say yes to the same short list.','You get a page that takes orders while you bake. You tell Alex what went well, and agree that Alex can show it to others.'],
+  builder:['You’re Alex. You build simple websites and want real work to show.','You see Maria’s request: “I need a page where customers can order a cake.” It fits your skills and your free evening, so you say hello.','You ask questions first. Then you both say yes to the same short list, and you start.','You get paid, you get feedback, and Maria agrees that you can show the page to others.']
+ };
  function select(role){for(const [i,id] of ['tourPerspective','tourFit','tourWork','tourOutcome'].entries())$(id).textContent=copy[role][i];for(const name of ['founder','builder']){const button=$(name==='founder'?'tourFounder':'tourBuilder');button.setAttribute('aria-pressed',String(role===name));button.className=role===name?'btn':'btn btn--secondary';}}
  $('tourFounder').addEventListener('click',()=>select('founder'));$('tourBuilder').addEventListener('click',()=>select('builder'));select('founder');
 })();

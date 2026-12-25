@@ -49,3 +49,9 @@ body.brand-cohesive.journey .footer{background:transparent;border:0}
 .journey-more{max-width:1160px;margin:0 auto;padding:24px 24px 72px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;color:#242421}
 body.brand-cohesive.journey .journey-more h2{font-size:26px;letter-spacing:-.02em;margin-bottom:8px}.journey-more p{font-size:16px;line-height:1.6;margin:0;color:inherit}.journey-more a{color:inherit;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:800px){.journey-more{grid-template-columns:1fr;gap:28px}}
+/* Pitch page: one email box. */
+.pitch-updates[hidden]{display:none}.pitch-updates label{display:block;font-size:20px;line-height:1.5;margin-bottom:12px}.pitch-updates>div{display:flex;gap:10px}
+body.brand-cohesive.journey .pitch-updates input[type=email]{flex:1;min-width:0;box-sizing:border-box;min-height:60px;padding:0 18px;border:1px solid #928777;border-radius:4px;background:#fff;color:#242421;font:18px Arial,sans-serif}
+.pitch-updates small{display:block;font-size:16px;line-height:1.5;margin-top:10px}
+body.brand-cohesive.journey .scene--night .pitch-updates .btn{white-space:nowrap}.is-flowing .scene--night .btn{background:#f5f2eb;color:#242421;border-color:#f5f2eb}
+@media(max-width:800px){.pitch-updates>div{flex-direction:column}body.brand-cohesive.journey .pitch-updates input[type=email]{flex:none;width:100%}}

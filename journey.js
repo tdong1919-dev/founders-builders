@@ -71,7 +71,7 @@
     const ratio = Math.min(2, root.devicePixelRatio || 1); canvas.width = w * ratio; canvas.height = tall * ratio; pen.setTransform(ratio, 0, 0, ratio, 0, 0);
     const narrow = w <= 800, inner = Math.min(1160, w - 48), edge = (w - inner) / 2;
     boxes = texts.map((el, i) => {
-      const parts = [...el.children].filter(e => e !== asks && !e.hidden), base = el.getBoundingClientRect().top, top = parts[0].getBoundingClientRect().top - base, bottom = parts[parts.length - 1].getBoundingClientRect().bottom - base;
+      const parts = [...el.children].filter(e => e !== asks && e.getClientRects().length), base = el.getBoundingClientRect().top, top = parts[0].getBoundingClientRect().top - base, bottom = parts[parts.length - 1].getBoundingClientRect().bottom - base;
       if (i === 0 && narrow && kinds[0] !== 'start') { const fit = Math.min(w * .38, (h - bottom) / 2 - 24), r = fit < 45 ? 0 : fit; return {x: w / 2, y: (bottom + h) / 2, sx: r, sy: r}; }
       if (kinds[i] === 'start') return narrow ? {x: w / 2, y: (bottom + h) / 2, sx: w * .42, sy: Math.max(0, (h - bottom) / 2 - 44)} : {x: edge + inner * .79, y: h * .52, sx: inner * .2, sy: h * .27};
       if (narrow || i === end) { const room = Math.max(110, top - 92), r = Math.min(w * .38, room * .5, 230); return {x: w / 2, y: 78 + room / 2, sx: r, sy: r}; }
