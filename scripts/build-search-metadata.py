@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parent.parent
 args=argparse.ArgumentParser();args.add_argument('--site-url',default='https://community.foundersandbuilders.workers.dev');opts=args.parse_args();u=urlsplit(opts.site_url)
 if u.scheme!='https' or not u.netloc or u.path not in ('','/') or u.query or u.fragment:raise SystemExit('Use an HTTPS origin without path, query or fragment.')
 origin=opts.site_url.rstrip('/')
-public={'index.html','about.html','for-founders.html','for-builders.html','questions.html','beta-access.html','community.html','projects.html','profiles.html','first-contribution-guide.html','connect-agent.html','quick-tour.html','resources.html','mentors.html','business.html','calendar.html','pitch.html','chapters.html','jobs.html','marketplace.html','podcasts.html','funding.html','help.html','collaborate.html','privacy.html','terms.html','guidelines.html'}
+public={'index.html','about.html','questions.html','beta-access.html','community.html','connect-agent.html','quick-tour.html','resources.html','calendar.html','pitch.html','privacy.html','terms.html'}
 # No private content, form submissions, personal dashboards, experiments or internal search in sitemap.
 class Text(HTMLParser):
  def __init__(self):super().__init__();self.h1=False;self.title=False;self.h=[];self.t=[]
@@ -42,7 +42,7 @@ for p in root.glob('*.html'):
   meta+='<script type="application/ld+json">'+json.dumps(data,separators=(',',':')).replace('<','\\u003c')+'</script>'
  elif p.name not in public:s=re.sub(r'<script\b[^>]*type="application/ld\+json"[^>]*>[\s\S]*?</script>','',s)
  s=s.replace('</head>',meta+'</head>',1);p.write_text(s)
-urls=[origin+('/' if n=='index.html' else '/'+n) for n in sorted(public)]+[origin+'/opportunities/',origin+'/builders/']
+urls=[origin+('/' if n=='index.html' else '/'+n) for n in sorted(public)]+[origin+'/opportunities/',origin+'/people/']
 (root/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+html.escape(url)+'</loc></url>\n' for url in urls)+'</urlset>\n')
 (root/'robots.txt').write_text('User-agent: *\nAllow: /\n\n# Indexing is controlled per page; private access is enforced by authentication.\nSitemap: '+origin+'/sitemap.xml\n')
 print(f'{len(list(root.glob("*.html")))} pages: canonical, robots, descriptions and sharing metadata generated; {len(urls)} public sitemap URLs.')

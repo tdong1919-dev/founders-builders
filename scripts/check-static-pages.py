@@ -40,7 +40,7 @@ def main():
                 target = (path.parent / unquote(url.path)).resolve()
             else:
                 target = path
-            if url.path in ('/opportunities/', '/builders/'):
+            if url.path in ('/opportunities/', '/builders/', '/people/'):
                 continue  # Tested server-rendered public discovery routes.
             if not target.exists():
                 errors.append(f'{path.name}: missing local target {link}')

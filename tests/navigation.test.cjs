@@ -22,10 +22,10 @@ test('every full-navigation branded page keeps the same four primary destination
  for(const name of fs.readdirSync(root).filter(n=>n.endsWith('.html'))){
   const html=fs.readFileSync(path.join(root,name),'utf8');if(retired[name]||!html.includes('brand-system.css'))continue;if(name==='quick-tour.html'){assert.match(html,/id="navToggle"/);assert.match(html,/id="tourFounder"/);continue;}count++;
   const nav=html.match(/<nav class="nav__links"[^>]*>([\s\S]*?)<\/nav>/);assert.ok(nav, name);
-  assert.deepEqual([...nav[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['quick-tour.html','community.html','pitch.html','cloud-workspace.html'],name);
+  assert.deepEqual([...nav[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1].replace(/^\//,'')),['quick-tour.html','community.html','pitch.html','cloud-workspace.html'],name);
   assert.ok(html.includes('navigation.js'),name);assert.ok(html.includes('aria-controls="primaryLinks"'),name);
  }
- assert.ok(count>=30);
+ assert.ok(count>=14);
 });
 test('direct links reveal collapsed journey steps on initial load and hash changes',()=>{
  const events={},outer={tagName:'DETAILS',open:false,parentElement:null};

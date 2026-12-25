@@ -7,7 +7,7 @@ const revision=v=>{if(!Number.isSafeInteger(Number(v))||Number(v)<0||v==='')thro
 const stamp=v=>{if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(v||'')||!Number.isFinite(Date.parse(v)))throw Error('Use the exact request time in UTC ISO format.');return v;};
 export function plan(action,args={}){
  const prefix='-- OWNER ONLY: Supabase SQL Editor, project ijvokvffhcvakaultzfk. Review before execution.\n';
- if(action==='queue')return prefix+`select email,role,created_at,status from public.fb_beta_access_requests where status='pending' order by created_at;
+ if(action==='queue')return prefix+`select email,role,need,created_at,status from public.fb_beta_access_requests where status='pending' order by created_at;
 select revision, jsonb_array_length(coalesce(body->'concerns','[]')) as total_reports from public.fb_shared_cloud_state where id=1;
 select r->>'id' as report_id,r->>'reason' as reason,r->>'details' as private_details,r->>'status' as status,to_timestamp((r->>'at')::numeric/1000) as received_at from public.fb_shared_cloud_state cross join lateral jsonb_array_elements(coalesce(body->'concerns','[]')) r where id=1 and r->>'status' in ('pending','needs_followup') order by r->>'at';`;
  if(action==='approve'){
@@ -20,7 +20,7 @@ do $fb$ declare target text:=${quote(address)}; reviewed_at timestamptz:=${quote
  update public.fb_beta_access_requests set status='invited' where email=target and status='pending' and created_at=reviewed_at;
 end $fb$;
 commit;
--- Approval sends no email. Have the verified owner request their own sign-in link. Reversing an accidental approval also requires revoking agent grants.`;
+-- Approval sends no email. Tell them they can sign in at /cloud-workspace.html with this address. Reversing an accidental approval also requires revoking agent grants.`;
  }
  if(action==='review-report'){
   const id=uuid(args.id),rev=revision(args.revision),expected=args.expectedStatus||'pending';if(!['pending','needs_followup'].includes(expected))throw Error('Choose pending or needs_followup as the expected status.');if(!['resolved','dismissed','needs_followup'].includes(args.outcome)||typeof args.note!=='string'||!args.note.trim()||args.note.length>500)throw Error('Choose resolved, dismissed, or needs_followup and a short factual review note.');
