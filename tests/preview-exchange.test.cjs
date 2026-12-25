@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),vm=requir
 test('fictional preview follows current non-monetary terms through agreement, work, feedback and credit',async()=>{
  const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{listeners:{},addEventListener(k,f){this.listeners[k]=f;},click(){},textContent:''});return nodes.get(id);}};
  const context={document,FBSharedCollaboration:core};context.window=context;
- vm.runInNewContext(fs.readFileSync(require.resolve('../project-preview-client.js'),'utf8'),context);
+ vm.runInNewContext(fs.readFileSync(require.resolve('./fixtures/workspace-client.js'),'utf8'),context);
  const client=context.FBCloudClient.create(),founder=await client.execute('list'),task=founder.tasks[0];
  assert.equal(task.brief.compensation,'nonmonetary');assert.match(task.brief.exchangeExplanation,/30-minute.*mentoring/);assert.match(task.brief.exchangeExplanation,/separately/);
  nodes.get('preview_builder').listeners.click();let c=await client.execute('interest',{taskId:task.id,note:'I can offer three observations.'});

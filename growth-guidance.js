@@ -38,8 +38,8 @@
   const keys=['title','deliverable','acceptance','outside'],fields=keys.map(k=>({key:k,el:document.getElementById('task_'+k)})),project=document.getElementById('task_project'),publish=document.getElementById('task_public');
   if(!project||!publish||fields.some(f=>!f.el))throw Error('Open the contribution form before using a draft.');
   for(const key of keys)if(!validText(draft[key])||draft[key].length>(key==='title'?120:1500))throw Error('Review the draft fields within their limits.');
-  if(fields.some(f=>validText(f.el.value))&&project.value!==projectId)throw Error('Your open draft belongs to another project or an independent contribution. Keep editing it or clear it first; nothing was replaced.');
-  let filled=0;for(const f of fields)if(!validText(f.el.value)){f.el.value=draft[f.key];filled++;}
+  const typed=el=>validText(el.value)&&el.value!==el.defaultValue;if(fields.some(f=>typed(f.el))&&project.value!==projectId)throw Error('Your open draft belongs to another project or an independent contribution. Keep editing it or clear it first; nothing was replaced.');
+  let filled=0;for(const f of fields)if(!typed(f.el)){f.el.value=draft[f.key];filled++;}
   project.value=projectId;if(filled)publish.checked=false;
   return {filled,kept:fields.length-filled};
  }

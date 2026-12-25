@@ -3,7 +3,7 @@ export const origins=['https://community.foundersandbuilders.workers.dev','https
 const RECEIVED='We have it. Look for our confirmation email in the next few minutes. It sometimes lands in spam. Your request is saved either way.';
 // Line breaks are fine in a description of what someone needs. Other control characters are not.
 const plain=v=>v.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ').trim();
-export function createBetaHandler({save,savePitch,sendMail=async()=>{},networkHash}){
+export function createBetaHandler({save,savePitch,sendMail=async()=>{},alertOwner=async()=>{},networkHash}){
  return async request=>{const from=request.headers.get('Origin'),headers={'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(origins.includes(from)?{'Access-Control-Allow-Origin':from,Vary:'Origin'}:{})},reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
   if(from&&!origins.includes(from))return reply({message:'Request origin not allowed.'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'content-type'}});
@@ -20,6 +20,7 @@ export function createBetaHandler({save,savePitch,sendMail=async()=>{},networkHa
    if(outcome==='limited')return reply({message:'We’re getting a lot of requests. Nothing was saved. Please try again in an hour.'},429);
    // The request is saved either way, and the answer never says whether we already know this address.
    if(['received','approved','pitch'].includes(outcome))try{await sendMail(outcome,email);}catch{console.warn('fb-join-email-unconfirmed',outcome);}
+   if(outcome==='received')try{await alertOwner({email,role:data.role,need});}catch{console.warn('fb-owner-alert-unconfirmed');}
    return reply({received:true,message:RECEIVED});
   }catch{return reply({message:'Something went wrong on our side and nothing was saved. Please try again later.'},503);}
  };

@@ -50,5 +50,6 @@
   "orchestrator.html": "/connect-agent.html",
   "agent-network.html": "/connect-agent.html",
   "a2a-sandbox.html": "/connect-agent.html",
-  "brief-experiment.html": "/connect-agent.html"
+  "brief-experiment.html": "/connect-agent.html",
+  "guidelines.html": "/terms.html"
 }

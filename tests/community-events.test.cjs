@@ -38,3 +38,25 @@ test('the pitch page states the confirmed facts without promising an open applic
  const s=fs.readFileSync('pitch.html','utf8');assert.match(s,/February 27, 2027/);assert.match(s,/Applications are not open yet/);assert.doesNotMatch(s,/\$\s?\d/);
  assert.ok(fs.readFileSync('sitemap.xml','utf8').includes('/pitch.html'));
 });
+test('a weekly session links to its own Meetup page when we have it, and to the full list when we do not',()=>{
+ const by=Object.fromEntries(events.upcoming(new Date('2026-12-25T17:00:00Z')).map(e=>[e.id,e.rsvpLink]));
+ assert.equal(by['scale-up-sunday-2026-12-27'],'https://www.meetup.com/dmv_builders/events/317739414/');
+ assert.equal(by['late-night-code-connect-2027-01-12'],'https://www.meetup.com/dmv_builders/events/317941292/');
+ assert.equal(by['scale-up-sunday-2027-01-17'],events.LINKS.meetupEvents);
+});
+test('calendar links and files agree with the schedule, stay in Eastern time and never share the call link',()=>{
+ for(const e of events.next(new Date('2026-12-25T17:00:00Z'))){
+  const link=events.googleCalendar(e);if(!e.clock&&!e.allDay){assert.equal(link,null);continue;}
+  const q=new URL(link).searchParams,ics=fs.readFileSync('assets/calendar/'+e.series+'.ics','utf8'),d=e.date.replace(/-/g,'');
+  if(e.clock){assert.equal(q.get('dates'),d+'T'+e.clock[0]+'/'+d+'T'+e.clock[1]);assert.equal(q.get('ctz'),'America/New_York');assert.equal(q.get('recur'),'RRULE:FREQ=WEEKLY');assert.ok(ics.includes('DTSTART;TZID=America/New_York:'+d+'T'+e.clock[0]));assert.match(ics,/RRULE:FREQ=WEEKLY/);}
+  else{assert.equal(q.get('dates'),'20270227/20270228');assert.match(ics,/DTSTART;VALUE=DATE:20270227/);}
+  assert.doesNotMatch(link+ics,/meet\.google\.com/);assert.ok(ics.split('\r\n').every(l=>l.length<=75));
+ }
+});
+test('the pitch email box sends only the address for the pitch list, once, and says what happened',async()=>{
+ const vm=require('node:vm'),page=status=>{const nodes={},sent=[],get=id=>nodes[id]??={value:'',textContent:'',hidden:false,listeners:{},addEventListener(k,f){this.listeners[k]=f;},reportValidity:()=>true,reset(){},focus(){}};
+  vm.runInNewContext(fs.readFileSync('pitch-updates.js','utf8'),{document:{getElementById:get},AbortSignal,fetch:async(u,o)=>{sent.push(JSON.parse(o.body));return new Response('{"received":true}',{status});}});get('pitchEmail').value=' a@example.invalid ';return {get,sent,go:()=>get('pitchForm').listeners.submit({preventDefault(){}})};};
+ const ok=page(200);await Promise.all([ok.go(),ok.go()]);assert.deepEqual(ok.sent,[{email:'a@example.invalid',list:'pitch',consent:true}]);assert.match(ok.get('pitchStatus').textContent,/on the list/);assert.equal(ok.get('pitchForm').hidden,true);
+ const busy=page(429);await busy.go();assert.match(busy.get('pitchStatus').textContent,/nothing was saved/);assert.equal(busy.get('pitchForm').hidden,false);
+ const html=fs.readFileSync('pitch.html','utf8');assert.doesNotMatch(html.match(/<input id="pitchEmail"[^>]*>/)[0],/ name=/);
+});

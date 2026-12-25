@@ -1,6 +1,7 @@
 /* Founders & Builders — the community's real schedule. Shared by the calendar, community page and search.
  *
  * To change what the site shows, edit WEEKLY (repeating sessions) or DATED (one-off events) below.
+ * When Meetup has a page for a weekly session, add it to RSVP so the link opens that exact session.
  * Only list an event once its date is confirmed. Finished events drop off by themselves.
  * All dates and times are US Eastern.
  */
@@ -13,16 +14,23 @@
     discord: "https://discord.gg/Fv4Gg3UFjg"
   };
 
+  // Meetup's number for each weekly session. A date that is not here links to the full list of events.
+  var RSVP = {
+    "2026-12-27": "317739414", "2026-12-29": "317769965",
+    "2027-01-03": "317826602", "2027-01-05": "317856284",
+    "2027-01-10": "317912355", "2027-01-12": "317941292"
+  };
+
   var WEEKLY = [
     {
       id: "scale-up-sunday", weekday: 0, title: "Scale Up Sunday", category: "Office Hours",
-      city: "Virtual", time: "2:00–2:30 PM ET", location: "Online on Google Meet. Sessions are recorded.",
+      city: "Virtual", time: "2:00–2:30 PM ET", clock: ["140000", "143000"], location: "Online on Google Meet. Sessions are recorded.",
       description: "Bring one problem that is holding your business back. We work through one or two member examples and leave with a next step to test.",
       rsvpLink: LINKS.meetupEvents
     },
     {
       id: "late-night-code-connect", weekday: 2, title: "Late Night Code & Connect", category: "Meetup",
-      city: "Virtual", time: "8:30–9:30 PM ET", location: "Online on Google Meet. Sessions are recorded.",
+      city: "Virtual", time: "8:30–9:30 PM ET", clock: ["203000", "213000"], location: "Online on Google Meet. Sessions are recorded.",
       description: "A weekly conversation for founders, developers and creators. Bring what you’re building, one useful question, and something you can help with.",
       rsvpLink: LINKS.meetupEvents
     }
@@ -37,7 +45,7 @@
     },
     {
       id: "pitch-competition-2027", date: "2027-02-27", title: "Founders & Builders Pitch Competition",
-      category: "Pitch Competition", city: "Washington, DC", time: "Time to be announced", location: "Washington, DC and online. Venue to be announced.",
+      category: "Pitch Competition", city: "Washington, DC", time: "Time to be announced", allDay: true, location: "Washington, DC and online. Venue to be announced.",
       description: "Thirty founders, 60 seconds each, and the crowd picks the winner. Free to apply, pitch, watch and vote.",
       detailsPage: "pitch.html"
     }
@@ -71,6 +79,7 @@
     event.repeats = source.date ? "" : "Weekly";
     event.series = source.id;
     event.id = source.date ? source.id : source.id + "-" + date;
+    if (!source.date && RSVP[date]) event.rsvpLink = LINKS.meetupEvents + RSVP[date] + "/";
     return event;
   }
 
@@ -93,27 +102,77 @@
     return new Date(Date.UTC(p[0], p[1] - 1, p[2])).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
   }
 
-  var api = { LINKS: LINKS, upcoming: upcoming, next: next, easternDate: easternDate, formatDate: formatDate };
+  // Opens a filled-in event in Google Calendar. Null when the start and end are not both known.
+  function googleCalendar(event) {
+    if (!event.clock && !event.allDay) return null;
+    var day = event.date.replace(/-/g, "");
+    var query = new URLSearchParams({
+      action: "TEMPLATE", text: event.title, ctz: "America/New_York",
+      dates: event.clock ? day + "T" + event.clock[0] + "/" + day + "T" + event.clock[1] : day + "/" + addDays(event.date, 1).replace(/-/g, ""),
+      location: event.repeats ? "Google Meet" : event.location,
+      details: event.repeats ? "RSVP for the link: " + LINKS.meetupEvents : event.description
+    });
+    if (event.repeats) query.set("recur", "RRULE:FREQ=WEEKLY");
+    return "https://calendar.google.com/calendar/render?" + query;
+  }
+
+  var api = { LINKS: LINKS, upcoming: upcoming, next: next, easternDate: easternDate, formatDate: formatDate, googleCalendar: googleCalendar };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
   root.FBCommunityEvents = api;
 
+  var doc = root.document;
+  function make(tag, className, text) {
+    var node = doc.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  function anchor(href, text, external) {
+    var node = make("a", "", text);
+    node.href = href;
+    if (external) { node.target = "_blank"; node.rel = "noopener noreferrer"; }
+    return node;
+  }
+
   // Community page: show what is next. The page's plain links stay in place if this cannot run.
-  var list = root.document.getElementById("nextEvents");
-  if (!list) return;
-  next().forEach(function (event) {
-    var item = root.document.createElement("li");
-    var when = root.document.createElement("span");
-    var link = root.document.createElement("a");
-    var where = root.document.createElement("span");
-    when.className = "next-events__when";
-    when.textContent = formatDate(event.date) + " · " + event.time;
-    link.href = event.detailsPage || event.rsvpLink;
-    if (!event.detailsPage) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
-    link.textContent = event.title;
-    where.className = "next-events__where";
-    where.textContent = event.location;
-    item.append(when, link, where);
-    list.append(item);
-  });
-  list.hidden = false;
+  var list = doc.getElementById("nextEvents");
+  if (list) {
+    next().forEach(function (event) {
+      var item = make("li");
+      item.append(
+        make("span", "next-events__when", formatDate(event.date) + " · " + event.time),
+        anchor(event.detailsPage || event.rsvpLink, event.title, !event.detailsPage),
+        make("span", "next-events__where", event.location)
+      );
+      list.append(item);
+    });
+    list.hidden = false;
+  }
+
+  // Events page: one entry per event, with its RSVP and calendar links.
+  var full = doc.getElementById("eventList");
+  if (full) {
+    next().forEach(function (event) {
+      var item = make("li"), actions = make("div", "event-list__actions");
+      var day = new Date(event.date + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
+      item.append(
+        make("h2", "", event.title),
+        make("p", "event-list__when", event.repeats ? "Every " + day + ", " + event.time + ". Next: " + formatDate(event.date) + "." : formatDate(event.date) + " · " + event.time),
+        make("p", "", event.description),
+        make("p", "event-list__where", event.location)
+      );
+      var main = event.detailsPage ? anchor(event.detailsPage, "See how it works") : anchor(event.rsvpLink, "RSVP on Meetup", true);
+      main.className = "btn";
+      actions.append(main);
+      var google = googleCalendar(event);
+      if (google) {
+        var add = make("span", "event-list__add", "Add to calendar: ");
+        add.append(anchor(google, "Google", true), " or ", anchor("assets/calendar/" + event.series + ".ics", "Apple and Outlook"));
+        actions.append(add);
+      }
+      item.append(actions);
+      full.append(item);
+    });
+    full.hidden = false;
+  }
 })(typeof window === "object" ? window : globalThis);

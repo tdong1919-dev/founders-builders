@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Founders & Builders//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:pitch-competition-2027@foundersandbuilders
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:Founders & Builders Pitch Competition
+LOCATION:Washington\, DC and online
+DESCRIPTION:RSVP or see the details: https://community.foundersandbuilders
+ .workers.dev/pitch.html
+URL:https://community.foundersandbuilders.workers.dev/pitch.html
+END:VEVENT
+END:VCALENDAR
