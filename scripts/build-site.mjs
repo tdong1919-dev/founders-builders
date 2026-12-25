@@ -14,7 +14,7 @@ export function buildSite({root,out=path.join(root,'site-dist'),generated=path.j
   if(path.extname(name)!=='.png'&&fs.readFileSync(source,'utf8').includes('script.google.com/macros/s/'))throw Error('The site must not include a live Sheets endpoint: '+name);
   fs.copyFileSync(source,path.join(out,name));
  }
- for(const name of ['index.html','cloud-workspace.html','a2a-sandbox.html'])if(!files.includes(name))throw Error('Missing page: '+name);
+ for(const name of ['index.html','cloud-workspace.html','404.html'])if(!files.includes(name))throw Error('Missing page: '+name);
  if(!fs.readFileSync(path.join(root,'secure-config.js'),'utf8').includes('enabled: false'))throw Error('Keep the legacy private forms disabled.');
  for(const name of ['assets','.well-known'])fs.cpSync(path.join(root,name),path.join(out,name),{recursive:true});
  // Read by Cloudflare. Netlify uses the same rules from netlify.toml.

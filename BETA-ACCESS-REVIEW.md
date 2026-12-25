@@ -29,3 +29,13 @@ Security advisor: new tables' RLS-without-policies INFO is intentional deny-by-d
 - https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
 
 Desktop/mobile browser visual and measured performance verification remain pending while browser access is disabled. No claims of measured conversion improvement or actual collaboration success are made.
+
+## Need, confirmation email and pitch list (December 25, 2026)
+
+The join form now asks what the person needs or can offer (`need`, up to 600 characters) before the email. `fb_request_to_join` stores it and says which email to send; `emails.mjs` holds the three fixed messages. Each address gets at most one email a day and three in total, the messages never repeat what someone typed, and the website's answer is the same whether or not we already know the address. A later request never overwrites an earlier need. An already approved person gets a "you can sign in" email instead.
+
+The page and email say we aim to write back within 3 days. Approving someone still sends no email, so write to them.
+
+`fb_pitch_updates` keeps the addresses that asked to hear when pitch applications open. List them with `select email, created_at from public.fb_pitch_updates order by created_at;`.
+
+Release order: the `20261225010000_join_need_and_updates.sql` migration, then the `fb-beta-access` function (three files), then the website. The migration only adds, so the earlier function keeps working in between.

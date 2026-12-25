@@ -27,6 +27,8 @@ export function createSiteRoutes({connection,card,sandboxSecret,fetcher=fetch}){
   if(url.pathname==='/assistant'&&request.method==='GET'&&request.headers.get('accept')?.includes('text/html'))return new Response(null,{status:302,headers:{Location:'/connect-agent.html'}});
   if(Object.hasOwn(forwarded,url.pathname))return forward(request,forwarded[url.pathname],fetcher);
   if(/^\/(opportunities|builders|people|project)$/.test(url.pathname)){url.pathname+='/';request=new Request(url,request);}
+  // One list of people. Links to a single helper's card keep working.
+  if(url.pathname==='/builders/'&&['GET','HEAD'].includes(request.method))return new Response(null,{status:302,headers:{Location:'/people/'+url.search}});
   if(/^\/(people|project)\//.test(url.pathname))return people(request);
   if(/^\/(opportunities|builders)\//.test(url.pathname))return directory(request);
   if(url.pathname==='/mcp')return mcp(request);
