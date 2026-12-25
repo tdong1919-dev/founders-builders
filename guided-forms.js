@@ -22,5 +22,17 @@
   function show(index,focus=false){entries.forEach((e,i)=>{e.panel.hidden=i!==index;buttons[i].setAttribute('aria-selected',String(i===index));buttons[i].tabIndex=i===index?0:-1;});if(focus)buttons[index].focus();}
   entries.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.textContent=e.label;b.setAttribute('role','tab');b.className='workspace-tab';const id=e.panel.id||('workspace-panel-'+Math.random().toString(36).slice(2));e.panel.id=id;b.id=id+'-tab';b.setAttribute('aria-controls',id);e.panel.setAttribute('role','tabpanel');e.panel.setAttribute('aria-labelledby',b.id);b.addEventListener('click',()=>show(i));b.addEventListener('keydown',event=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(event.key)){event.preventDefault();show(event.key==='Home'?0:event.key==='End'?entries.length-1:(i+(event.key==='ArrowRight'?1:-1)+entries.length)%entries.length,true);}});buttons.push(b);nav.append(b);});host.prepend(nav);show(initial);return {show};
  }
- const api={enhance,tabs};if(typeof module==='object'&&module.exports)module.exports=api;else root.FBGuidedForms=api;
+ const helpKinds=['Website','Design','Marketing','Writing','Social media','Bookkeeping','Apps','AI','Research','Advice'];
+ /* Tap-to-add words above a comma-separated field, so people and requests use the same words and can be matched. */
+ function tagPicker(input,{document=root.document,choices=helpKinds}={}){
+  if(!input?.parentElement?.append)return null;
+  const words=()=>input.value.split(',').map(w=>w.trim()).filter(Boolean),has=word=>words().some(w=>w.toLowerCase()===word.toLowerCase());
+  const row=document.createElement('span'),buttons=[];row.className='tag-picker';row.setAttribute('role','group');row.setAttribute('aria-label','Quick choices');
+  const draw=()=>{for(const [word,b] of buttons)b.setAttribute('aria-pressed',String(has(word)));};
+  for(const word of choices){const b=document.createElement('button');b.type='button';b.textContent=word;b.addEventListener('click',event=>{event.preventDefault?.();input.value=(has(word)?words().filter(w=>w.toLowerCase()!==word.toLowerCase()):[...words(),word]).join(', ');draw();input.dispatchEvent?.(new root.Event('input',{bubbles:true}));});buttons.push([word,b]);row.append(b);}
+  input.parentElement.append(row);input.addEventListener('input',draw);draw();return {draw};
+ }
+ /* A short title from someone's own first words, cut at a whole word. */
+ function shortTitle(text,max=80){const line=String(text||'').trim().split(/\n|(?<=[.!?])\s/)[0].replace(/[.\s]+$/,'');if(line.length<=max)return line;const cut=line.slice(0,max-1),space=cut.lastIndexOf(' ');return (space>20?cut.slice(0,space):cut)+'…';}
+ const api={enhance,tabs,tagPicker,helpKinds,shortTitle};if(typeof module==='object'&&module.exports)module.exports=api;else root.FBGuidedForms=api;
 })(typeof window==='undefined'?{}:window);

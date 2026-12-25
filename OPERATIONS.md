@@ -73,3 +73,7 @@ To change the address again, run `python3 scripts/build-search-metadata.py --sit
 ## Retired pages
 
 `scripts/retired-pages.json` lists pages that stay in the repository but are not published, with the page each old address leads to. To bring one back, delete its line and rebuild. `node --test tests/site-hosting.test.cjs` checks that every destination is published.
+
+## Owner alerts for new requests to join
+
+`fb-beta-access` sends the owner a plain-text note about each new request. The address is the Supabase Edge secret `FB_OWNER_ALERT_TO`; keep it out of this repository. Replying to the note writes to the person who asked. If the secret is missing, requests are still saved and confirmed, and the log shows `fb-owner-alert-unconfirmed`.

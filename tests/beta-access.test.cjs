@@ -20,6 +20,17 @@ test('emails are fixed text to one person, and a retry reuses its key',async()=>
  const {message,createMailer}=await import('../supabase/functions/fb-beta-access/emails.mjs');
  for(const kind of ['received','approved','pitch']){const m=message(kind,'a@example.invalid');assert.deepEqual(m.to,['a@example.invalid']);assert.doesNotMatch(m.html,/a@example\.invalid|undefined/);assert.match(m.text,/didn’t ask for this/);const page=m.text.match(/workers\.dev\/([a-z-]+\.html)/)[1];assert.ok(fs.existsSync(page),page);}
  assert.match(message('received','a@b.co').text,/within 3 days/);assert.throws(()=>message('other','a@b.co'));
- const keys=[];let n=0;await createMailer({apiKey:'re_test',uuid:()=>'fixed',fetcher:async(u,o)=>{keys.push(o.headers['Idempotency-Key']);return new Response('{}',{status:n++?200:503});}})('received','a@b.co');assert.deepEqual(keys,['fb-join-fixed','fb-join-fixed']);
- let refused=0;await assert.rejects(createMailer({apiKey:'re_test',fetcher:async()=>{refused++;return new Response('{}',{status:422});}})('pitch','a@b.co'));assert.equal(refused,1);await assert.rejects(createMailer({})('pitch','a@b.co'));
+ const keys=[];let n=0;await createMailer({apiKey:'re_test',uuid:()=>'fixed',fetcher:async(u,o)=>{keys.push(o.headers['Idempotency-Key']);return new Response('{}',{status:n++?200:503});}}).sendMail('received','a@b.co');assert.deepEqual(keys,['fb-join-fixed','fb-join-fixed']);
+ let refused=0;await assert.rejects(createMailer({apiKey:'re_test',fetcher:async()=>{refused++;return new Response('{}',{status:422});}}).sendMail('pitch','a@b.co'));assert.equal(refused,1);await assert.rejects(createMailer({}).sendMail('pitch','a@b.co'));
+});
+
+test('the owner hears about each new request privately, and a failed alert never affects the person asking',async()=>{
+ const {createBetaHandler,origins}=await import('../supabase/functions/fb-beta-access/handler.mjs'),{createMailer,message}=await import('../supabase/functions/fb-beta-access/emails.mjs');
+ const send=(handler,body)=>handler(new Request('https://x.test',{method:'POST',headers:{Origin:origins[0],'Content-Type':'application/json'},body:JSON.stringify(body)}));
+ const sent=[],mailer=createMailer({apiKey:'re_test',ownerAddress:'owner@example.test',fetcher:async(u,o)=>{sent.push(JSON.parse(o.body));return new Response('{}');}}),make=(outcome,extra={})=>createBetaHandler({save:async()=>outcome,savePitch:async()=>'pitch',networkHash:async()=>'a'.repeat(64),...mailer,...extra});
+ const ask={email:'New@Example.test',role:'founder',consent:true,need:'<b>A cake page</b>'};
+ assert.equal((await send(make('received'),ask)).status,200);assert.equal(sent.length,2);const note=sent[1];assert.deepEqual(note.to,['owner@example.test']);assert.deepEqual(note.reply_to,['new@example.test']);assert.equal(note.html,undefined);assert.match(note.text,/<b>A cake page<\/b>/);assert.doesNotMatch(note.subject,/cake|example/);
+ assert.doesNotMatch(JSON.stringify(message('received','a@b.co')),/owner@example/);
+ for(const outcome of ['approved','none']){sent.length=0;await send(make(outcome),ask);assert.ok(!sent.some(m=>m.to[0]==='owner@example.test'),outcome);}
+ const failed=await send(make('received',{alertOwner:async()=>{throw Error('down');}}),ask);assert.equal((await failed.json()).received,true);await assert.rejects(createMailer({apiKey:'re_test'}).alertOwner(ask),/Owner address missing/);
 });

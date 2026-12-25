@@ -23,18 +23,24 @@
   return {needs:items.filter(i=>!i.waiting).sort((a,b)=>(b.at||0)-(a.at||0)||a.key.localeCompare(b.key)),waiting:items.filter(i=>i.waiting).sort((a,b)=>(a.at===null)-(b.at===null)||(a.at||0)-(b.at||0)||a.key.localeCompare(b.key))};
  }
  function create({document,user,nextSteps,openContribution,openInvitation,openAgent}){
-  const host=document.getElementById('collaborationInbox');let records=null,view='needs',ownerId=null,revision=0;
+  const host=document.getElementById('collaborationInbox');let records=null,ownerId=null,revision=0;
   const node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
-  function clear(){revision++;records=null;view='needs';ownerId=null;host.replaceChildren();host.hidden=true;}
-  function render(data){const owner=user();if(!owner){clear();return false;}if(ownerId!==owner.id){view='needs';ownerId=owner.id;}records=data;const ticket=++revision,who=owner.id;const model=inbox(data,owner.id,nextSteps);host.replaceChildren();host.hidden=!model.needs.length&&!model.waiting.length;if(host.hidden)return false;
-   host.append(node('h2','Your collaboration inbox'),node('p','Replies and decisions from your saved collaborations. Refresh saved progress for updates. These are action states, not unread counts or read receipts.'));
-   const switches=node('div');switches.className='inbox-views';switches.setAttribute('role','group');switches.setAttribute('aria-label','Collaboration inbox views');
-   for(const [key,label] of [['needs','Needs you'],['waiting','Waiting on others']]){const b=node('button',label+' · '+model[key].length);b.type='button';b.className='btn btn--secondary';b.setAttribute('aria-pressed',String(view===key));b.addEventListener('click',()=>{if(user()?.id!==who||ownerId!==who||ticket!==revision)return;view=key;render(records);});switches.append(b);}host.append(switches);
-   const list=node('section');list.setAttribute('aria-label',view==='needs'?'Replies and decisions needed':'Waiting on others');
-   if(!model[view].length)list.append(node('p',view==='needs'?'You’re up to date. Check Waiting on others for the next move.':'Nothing is waiting on someone else right now.'));
-   for(const item of model[view]){const row=node('article');row.className='inbox-item';row.append(node('p',item.compensation),node('h3',item.title),node('p',item.summary),node('p',item.who));if(item.at!==null){const date=new Date(item.at),stamp=node('time','Last recorded update · '+date.toLocaleString());stamp.dateTime=date.toISOString();row.append(stamp);}else row.append(node('p','Last update not recorded.'));
-    const action=node('button',item.label);action.type='button';action.className='btn';action.addEventListener('click',()=>{if(user()?.id!==who||ownerId!==who||ticket!==revision||!records)return;if(item.kind==='agent')openAgent(item.taskId,item.requestId);else if(item.kind==='invitation'&&openInvitation)openInvitation(item.invitationId);else openContribution(item.taskId,item.contributionId);});row.append(action);list.append(row);
-   }host.append(list);return true;
+  function clear(){revision++;records=null;ownerId=null;host.replaceChildren();host.hidden=true;}
+  function render(data){
+   const owner=user();if(!owner){clear();return false;}
+   ownerId=owner.id;records=data;const ticket=++revision,who=owner.id,model=inbox(data,owner.id,nextSteps);
+   host.replaceChildren();host.hidden=!model.needs.length&&!model.waiting.length;if(host.hidden)return false;
+   function row(item){
+    const el=node('article');el.className='inbox-item';el.append(node('h3',item.title),node('p',item.summary));
+    if(item.at!==null){const date=new Date(item.at),stamp=node('time','Last update '+date.toLocaleDateString(undefined,{month:'short',day:'numeric'}));stamp.dateTime=date.toISOString();el.append(stamp);}
+    const action=node('button',item.label);action.type='button';action.className=item.waiting?'btn btn--secondary':'btn';
+    action.addEventListener('click',()=>{if(user()?.id!==who||ownerId!==who||ticket!==revision||!records)return;if(item.kind==='agent')openAgent(item.taskId,item.requestId);else if(item.kind==='invitation'&&openInvitation)openInvitation(item.invitationId);else openContribution(item.taskId,item.contributionId);});
+    el.append(action);return el;
+   }
+   host.append(node('h2',model.needs.length?'Needs you':'Nothing needs you right now'));
+   for(const item of model.needs)host.append(row(item));
+   if(model.waiting.length){const later=node('details');later.className='inbox-waiting';later.append(node('summary','Waiting on others · '+model.waiting.length));for(const item of model.waiting)later.append(row(item));host.append(later);}
+   return true;
   }
   return {render,clear};
  }
