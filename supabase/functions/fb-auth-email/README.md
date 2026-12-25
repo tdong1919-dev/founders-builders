@@ -1,6 +1,6 @@
 # Authentication email Reply-To
 
-Server-side Send Email hook for Founders & Builders project `ijvokvffhcvakaultzfk` only. All messages use `Founders & Builders <founders@jidokagroup.com>` and explicit `reply_to: ["support@getjidoka.com"]`. Approved branded templates are bundled locally. No application records or service-role key are used.
+Server-side Send Email hook for Founders & Builders project `ijvokvffhcvakaultzfk` only. All messages use `Founders & Builders <founders@jidokagroup.com>` and explicit `reply_to: ["support@getjidoka.com"]`. If the Edge secret `FB_REPLY_ALSO_TO` holds a valid address, it is added as a second reply address. Approved branded templates are bundled locally. No application records or service-role key are used.
 
 ## Current status
 
