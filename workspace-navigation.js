@@ -44,7 +44,7 @@
   root.addEventListener?.('popstate',event=>show(event.state?.fbScreen||'home',{record:false}));
   host.addEventListener('click',event=>{if(event.target.closest?.('a[href="#networkMatches"]'))show('mine');});
   const hash=root.location?.hash;
-  draw(['#myProfile','#shareOpportunity'].includes(hash)?'publish':['#builderProfile','#networkMatches'].includes(hash)?'mine':'home');
+  draw(['#myProfile','#shareOpportunity','#builderProfile'].includes(hash)?'publish':hash==='#networkMatches'?'mine':'home');
   return {show,current:()=>current};
  }
  const api={create};if(typeof module==='object'&&module.exports)module.exports=api;else root.FBWorkspaceNavigation=api;

@@ -4,21 +4,20 @@
  function inbox(records,userId,nextSteps,now=Date.now()){
   const tasks=new Map((records.tasks||[]).map(t=>[t.id,t])),contributions=new Map((records.contributions||[]).filter(c=>[c.founderId,c.builderId].includes(userId)).map(c=>[c.id,c]));
   const time=(...values)=>values.filter(n=>Number.isFinite(n)&&n>0&&n<=now).sort((a,b)=>b-a)[0]??null;
-  const items=[],seen=new Set();const add=item=>{if(!tasks.has(item.taskId)||seen.has(item.key))return;seen.add(item.key);const task=tasks.get(item.taskId),c=contributions.get(item.contributionId),kind=c?.terms?.compensation||c?.offeredCompensation?.compensation||task.compensation||task.brief?.compensation;items.push({...item,title:task.title||'Contribution',compensation:kind==='paid'?'Paid · agreed directly':kind==='unpaid'?'Voluntary / unpaid':'Compensation not recorded'});};
+  const items=[],seen=new Set();const add=item=>{if(!tasks.has(item.taskId)||seen.has(item.key))return;seen.add(item.key);const task=tasks.get(item.taskId),c=contributions.get(item.contributionId),kind=c?.terms?.compensation||c?.offeredCompensation?.compensation||task.compensation||task.brief?.compensation;items.push({...item,title:task.title||'Contribution',compensation:kind==='paid'?'Paid':''});};
   for(const mode of ['founder','builder'])for(const step of nextSteps(records,userId,mode)){
    const c=contributions.get(step.contributionId);if(!c||['cancelled'].includes(c.stage))continue;
    const at=time(c.lastActivityAt,...(c.messages||[]).filter(m=>[c.founderId,c.builderId].includes(m.actorId)).map(m=>m.at));
-   const other=c.founderId===userId?'Builder':'Founder';
-   add({key:'contribution:'+c.id,kind:'contribution',taskId:c.taskId,contributionId:c.id,waiting:step.waiting===true,label:step.waiting?'View conversation':step.label,summary:step.waiting?step.label:step.replyPending?other+' sent a message.':c.stage==='closed'?'The work is complete. Your collaboration review is still due.':step.label,who:step.waiting?other+' has the next move':'Your reply or decision is next',at});
+   add({key:'contribution:'+c.id,kind:'contribution',taskId:c.taskId,contributionId:c.id,waiting:step.waiting===true,label:step.waiting?'Open':step.label,summary:step.waiting?step.label:step.replyPending?'They sent you a message.':c.stage==='closed'?'The work is finished. How was it?':step.label,who:step.waiting?'Their turn':'Your turn',at});
   }
   for(const invitation of records.invitations||[]){
    if(invitation.status!=='pending'||![invitation.founderId,invitation.builderId].includes(userId)||[...contributions.values()].some(c=>c.taskId===invitation.taskId&&c.builderId===invitation.builderId&&c.founderId===invitation.founderId))continue;
    const founder=invitation.founderId===userId,paused=tasks.get(invitation.taskId)?.paused;
-   add({key:'invitation:'+invitation.id,kind:'invitation',taskId:invitation.taskId,invitationId:invitation.id,waiting:founder,label:founder?'View invitation':'Review invitation',summary:paused?'This step is paused for new applications.':founder?'Invitation sent. Waiting for the builder to decide.':'A founder invited you to explore this contribution.',who:founder?'Builder has the next move':'You can review or decline; no agreement is implied',at:time(invitation.updatedAt,invitation.at,invitation.createdAt)});
+   add({key:'invitation:'+invitation.id,kind:'invitation',taskId:invitation.taskId,invitationId:invitation.id,waiting:founder,label:founder?'Open':'Read it',summary:paused?'This request is paused.':founder?'You invited someone. Waiting for their answer.':'Someone would like your help.',who:founder?'Their turn':'Reading it doesn’t commit you to anything',at:time(invitation.updatedAt,invitation.at,invitation.createdAt)});
   }
   for(const request of records.agentTasks||[]){
    if(request.ownerId!==userId||request.status!=='TASK_STATE_INPUT_REQUIRED')continue;
-   add({key:'agent:'+request.id,kind:'agent',taskId:request.taskId,requestId:request.id,waiting:false,label:'Answer your agent',summary:'Your agent needs your input before continuing.',who:'Your answer is next',at:time(request.updatedAt,request.createdAt)});
+   add({key:'agent:'+request.id,kind:'agent',taskId:request.taskId,requestId:request.id,waiting:false,label:'Answer your assistant',summary:'Your assistant has a question for you.',who:'Your answer is next',at:time(request.updatedAt,request.createdAt)});
   }
   return {needs:items.filter(i=>!i.waiting).sort((a,b)=>(b.at||0)-(a.at||0)||a.key.localeCompare(b.key)),waiting:items.filter(i=>i.waiting).sort((a,b)=>(a.at===null)-(b.at===null)||(a.at||0)-(b.at||0)||a.key.localeCompare(b.key))};
  }

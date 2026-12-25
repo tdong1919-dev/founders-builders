@@ -4,11 +4,11 @@ const task={id:'t',title:'Review the welcome flow',ownerId:'f',projectId:'p'};
 const contribution=(id,stage,who)=>({id,taskId:'t',founderId:'f',builderId:'b',stage,note:id,next:{who,label:'Review exact terms'}});
 test('attention list separates the actor’s next action from their waiting state',()=>{
  const records={tasks:[task],contributions:[contribution('a','terms','b')]};
- assert.equal(nextSteps(records,'f','founder','p')[0].label,'Waiting for confirmation');
+ assert.equal(nextSteps(records,'f','founder','p')[0].label,'Waiting for them to agree');
  assert.equal(nextSteps(records,'f','founder','p')[0].waiting,true);
- assert.equal(nextSteps(records,'b','builder')[0].label,'Review exact terms');
+ assert.equal(nextSteps(records,'b','builder')[0].label,'Read the plan');
  assert.equal(nextSteps(records,'b','builder')[0].waiting,false);
- for(const [stage,who,label] of [['interest','f','Waiting for a founder reply'],['agreed','b','Waiting for the work'],['delivered','f','Waiting for feedback'],['feedback','b','Waiting to close the loop']]){
+ for(const [stage,who,label] of [['interest','f','Waiting for them to reply'],['agreed','b','Waiting for the work'],['delivered','f','Waiting to hear how it went'],['feedback','b','Waiting for them to finish']]){
   records.contributions=[contribution('a',stage,who)];
   assert.equal(nextSteps(records,who==='b'?'f':'b',who==='b'?'founder':'builder')[0].label,label);
  }
@@ -22,7 +22,7 @@ test('attention is project and participant specific, actionable first, with exac
 test('closed work asks each participant for their own review once and excludes cancelled work',()=>{
  const records={tasks:[task],contributions:[contribution('done','closed',null),contribution('cancelled','cancelled',null)],reviews:[{contributionId:'done',authorId:'f'}]};
  assert.equal(nextSteps(records,'f','founder','p').length,0);
- assert.equal(nextSteps(records,'b','builder')[0].label,'Leave a review');
+ assert.equal(nextSteps(records,'b','builder')[0].label,'Say how it went');
  records.reviews.push({contributionId:'done',authorId:'b'});
  assert.equal(nextSteps(records,'b','builder').length,0);
 });
@@ -40,8 +40,10 @@ test('rendered attention action selects the exact applicant rather than the firs
  const workspace=create({document,client:{user:()=>({id:'f'})},run:fn=>fn(),selectTask:(...args)=>selected=args});
  workspace.render({tasks:[task],projects:[{id:'p',ownerId:'f',title:'Project',overview:'Overview',outcome:'Milestone'}],contributions:[contribution('first','terms','b'),contribution('second','interest','f')],reviews:[],builderMatches:[]});
  const flatten=e=>[e,...(e.children||[]).flatMap(flatten)];
- const buttons=flatten(elements.get('networkMatches')).filter(e=>e.tag==='button');
- await buttons.find(b=>b.textContent==='Review exact terms').listeners.click();
- assert.deepEqual(selected,['t','second']);
+ const buttons=flatten(elements.get('projectOverview')).filter(e=>e.tag==='button'&&e.textContent==='Open');
+ assert.equal(buttons.length,3);
+ await buttons[0].listeners.click();assert.deepEqual(selected,['t','second']);
+ await buttons[1].listeners.click();assert.deepEqual(selected,['t','first']);
+ await buttons[2].listeners.click();assert.deepEqual(selected,['t','second']);
  workspace.clear();assert.equal(elements.get('networkMatches').children.length,0);
 });
