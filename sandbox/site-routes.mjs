@@ -18,8 +18,8 @@ async function forward(request,name,fetcher){
   return new Response([202,204,205].includes(r.status)?null:await r.arrayBuffer(),{status:r.status,headers:out});
  }catch{return Response.json({error:'temporarily_unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});}
 }
-export function createSiteRoutes({connection,card,sandboxSecret,fetcher=fetch}){
- const directory=createPublicDirectory({fetcher}),people=createPeopleDirectory({fetcher}),mcp=createDiscoveryMcp({connection,card,fetcher}),sandbox=createSandbox({secret:sandboxSecret});
+export function createSiteRoutes({connection,card,events,sandboxSecret,fetcher=fetch}){
+ const directory=createPublicDirectory({fetcher}),people=createPeopleDirectory({fetcher}),mcp=createDiscoveryMcp({connection,card,events,fetcher}),sandbox=createSandbox({secret:sandboxSecret});
  return async request=>{
   const url=new URL(request.url);
   if(Object.hasOwn(documents,url.pathname))return ['GET','HEAD'].includes(request.method)?Response.json(documents[url.pathname],{headers:{'Cache-Control':'public, max-age=300','Access-Control-Allow-Origin':'*'}}):new Response(null,{status:405,headers:{Allow:'GET'}});

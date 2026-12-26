@@ -25,7 +25,7 @@ test('server routes answer directories, profiles, discovery and the fictional sa
  for(const p of ['/opportunities','/opportunities/','/people','/people/']){const r=await get(p);assert.equal(r.status,200,p);assert.match(await r.text(),/<main/);}
  const old=await get('/builders?skills=design');assert.equal(old.status,302);assert.equal(old.headers.get('location'),'/people/?skills=design');
  assert.equal((await get('/opportunities/missing')).status,404);assert.equal((await get('/elsewhere')).status,404);
- const tools=await (await get('/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})})).json();assert.equal(tools.result.tools.length,4);
+ const tools=await (await get('/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})})).json();assert.equal(tools.result.tools.length,6);
  const {create}=require('../a2a-sandbox-client.js'),client=create({fetcher:(u,o)=>handle(new Request(u,o)),origin:NEW,uuid:()=>crypto.randomUUID(),onEvent(){}});
  await client.start();assert.equal((await client.decide(true)).phase,'prepared');
 });

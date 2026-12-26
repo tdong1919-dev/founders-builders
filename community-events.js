@@ -116,7 +116,7 @@
     return "https://calendar.google.com/calendar/render?" + query;
   }
 
-  var api = { LINKS: LINKS, upcoming: upcoming, next: next, easternDate: easternDate, formatDate: formatDate, googleCalendar: googleCalendar };
+  var api = { WEEKLY: WEEKLY, DATED: DATED, LINKS: LINKS, upcoming: upcoming, next: next, easternDate: easternDate, formatDate: formatDate, googleCalendar: googleCalendar };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
   root.FBCommunityEvents = api;
 

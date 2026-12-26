@@ -45,6 +45,8 @@ def main():
                 target = path
             if url.path in ('/opportunities/', '/builders/', '/people/'):
                 continue  # Tested server-rendered public discovery routes.
+            if url.path in ('/llms.txt', '/events.json'):
+                continue  # Written by build-site.mjs and tested in machine-guide.test.cjs.
             if not target.exists():
                 errors.append(f'{path.name}: missing local target {link}')
             elif url.fragment and target in pages and unquote(url.fragment) not in {*pages[target].ids, *RUNTIME_ANCHORS.get(target.name, ())}:

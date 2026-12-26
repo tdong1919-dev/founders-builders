@@ -1,6 +1,6 @@
 # Members' assistants (ChatGPT, Claude, Gemini, Grok)
 
-Status: built and tested in memory. Not released. No real assistant has connected yet.
+Status: live since December 24, 2026. No real assistant has connected yet.
 
 A member adds `https://community.foundersandbuilders.workers.dev/assistant` to their assistant, signs in on `assistant-approve.html` and picks a level:
 
@@ -11,6 +11,10 @@ A member adds `https://community.foundersandbuilders.workers.dev/assistant` to t
 | `send` | Offers and messages go out directly, 10 a day, marked as sent by the assistant. Drafts of needs still wait. |
 
 No level can confirm terms, publish, review, pay, delete or change an account.
+
+## What an assistant reads first
+
+`scripts/build-site.mjs` writes `/llms.txt` (a plain guide) and `/events.json` from `scripts/machine-guide.mjs`, which takes the schedule from `community-events.js`. `scripts/build-search-metadata.py` puts the same facts on the pages as schema.org data; rerun it after changing events or questions. `/mcp` (`sandbox/discovery-mcp.mjs`) answers public look-ups without sign-in.
 
 ## How it works
 
