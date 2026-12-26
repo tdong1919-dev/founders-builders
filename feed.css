@@ -218,3 +218,8 @@ div.wrap__head{display:grid;gap:4px}
 .bar{background:var(--page)}.bar__icon{background:#fff}.feed img.profile__cover{width:100%;object-fit:cover;background:none}
 .dates__more summary{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .feed img.profile__cover{padding-left:110px;background:#efe8db}
+/* New visitors read what this is before anything else. On a laptop the same words sit in the side column. */
+.feed .intro{border-color:var(--bronze)}.feed .intro .post__acts{padding:0;justify-self:stretch}@media(min-width:1000px){.feed .intro{display:none}}@media(max-width:999px){.feed .intro--side{display:none}}
+/* On a laptop, pictures stay short so the words and buttons are on the first screen. */
+@media(min-width:761px){.post__pic{aspect-ratio:auto;height:190px;object-fit:contain;background:#efe8db}.post__pic:is([src$="table.svg"],[src$="stage.svg"]){background:#201f1e}.post__pic:is([src$="cake.svg"],[src$="idea.svg"]){background:#f7eadb}}
+.bar .btn{white-space:nowrap}
