@@ -141,10 +141,20 @@
     return tile;
   }
 
-  // The feed: show what is next. The page's plain links stay in place if this cannot run.
+  // Home and the feed: show what is next. The page's plain links stay in place if this cannot run.
   var list = doc.getElementById("nextEvents");
   if (list) {
     next().forEach(function (event) {
+      if (list.classList.contains("next-events")) { // Home keeps its plain words.
+        var line = make("li");
+        line.append(
+          make("span", "next-events__when", formatDate(event.date) + " · " + event.time),
+          anchor(event.detailsPage || event.rsvpLink, event.title, !event.detailsPage),
+          make("span", "next-events__where", event.location)
+        );
+        list.append(line);
+        return;
+      }
       var item = make("li"), words = make("div", "dates__text");
       words.append(
         anchor(event.detailsPage || event.rsvpLink, event.title, !event.detailsPage),

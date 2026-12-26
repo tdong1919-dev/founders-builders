@@ -1,7 +1,7 @@
 /* The signed-in side in the same look as the rest of the site. Loaded after feed.css. */
 .member{max-width:680px;margin:0 auto;padding:18px 12px 32px;font-size:17px;line-height:1.5}
 .member :is(.mission-home,#cloudAccount,.workspace-screen){display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-.member h1{font-size:30px;padding:0 6px}
+.member h1{font-size:34px;padding:0 6px}.member .mission-card>h2,.member #collaborationInbox>h2{font:400 25px/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.025em}
 .member #cloudStatus{color:var(--grey);font-size:15px;padding:0 6px}
 .member .mission-card{background:#fff;border:0;border-radius:16px;padding:18px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 .member .mission-card .mission-card{padding:0;border-radius:0}
@@ -17,7 +17,7 @@
 .member form>.btn[type=submit]{width:100%}
 .member summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
 .member summary::-webkit-details-marker{display:none}
-.member summary::after{content:'';width:8px;height:8px;flex:none;margin-left:auto;margin-right:5px;border:solid #8a94a6;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.member summary::after{content:'';width:8px;height:8px;flex:none;margin-left:auto;margin-right:5px;border:solid #85735e;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
 .member details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
 .member details>*+*{margin-top:12px}
 .member details details{border-top:1px solid var(--line);padding-top:6px}
@@ -25,24 +25,24 @@
 .member :is(.mission-footnote,.auth-notice,.mission-meta,.mission-view-note,.experience-note,time,small){color:var(--grey);font-size:15px}
 .member .kicker{color:var(--grey);font-size:14px;font-weight:600}
 .member .auth-notice:focus{outline:0}
-.member pre,.member .agent-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--page);border-radius:12px;padding:14px;margin:0;font:400 15px/1.5 Figtree,system-ui,sans-serif}
+.member pre,.member .agent-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--page);border-radius:12px;padding:14px;margin:0;font:400 15px/1.5 Arial,Helvetica,sans-serif}
 .member :is(.contribution-actions,.experience-links,.guided-navigation){display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .member #workspaceAccount{background:#fff;border-radius:16px;padding:18px}.member #cloudIdentity{flex-basis:100%;font-weight:700;overflow-wrap:anywhere}
 .member .network-draft-notice{background:var(--gold-soft);border-radius:16px;padding:16px 18px;display:grid;gap:10px;justify-items:start}
-.member .living-text-link{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;color:var(--blue);font:600 16px/1.3 Figtree,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.member .living-text-link{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;color:var(--main);font:600 16px/1.3 Arial,Helvetica,sans-serif;text-decoration:underline;cursor:pointer}
 
 /* Home: what needs you, then five big rows. */
-.member .workspace-back{appearance:none;justify-self:start;border:0;background:#fff;border-radius:99px;min-height:44px;padding:0 18px 0 12px;font:700 15px/1 Figtree,system-ui,sans-serif;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.member .workspace-back{appearance:none;justify-self:start;border:0;background:#fff;border-radius:99px;min-height:44px;padding:0 18px 0 12px;font:700 15px/1 Arial,Helvetica,sans-serif;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .member .workspace-back::before{content:'';width:20px;height:20px;background:currentColor;-webkit-mask:url(assets/feed/i-back.svg) center/contain no-repeat;mask:url(assets/feed/i-back.svg) center/contain no-repeat}
 .member .workspace-menu{background:#fff;border-radius:16px;overflow:hidden;display:grid}
-.member .workspace-menu>*{--i:url(assets/feed/i-hand.svg);appearance:none;border:0;background:none;width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) 14px;column-gap:14px;align-items:center;text-align:left;padding:14px 16px;min-height:76px;color:var(--ink);font:400 16px/1.3 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;position:relative}
-.member .workspace-menu>*:hover{background:#f8f9fc}
+.member .workspace-menu>*{--i:url(assets/feed/i-hand.svg);appearance:none;border:0;background:none;width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) 14px;column-gap:14px;align-items:center;text-align:left;padding:14px 16px;min-height:76px;color:var(--ink);font:400 16px/1.3 Arial,Helvetica,sans-serif;text-decoration:none;cursor:pointer;position:relative}
+.member .workspace-menu>*:hover{background:#faf8f3}
 .member .workspace-menu>*+*{border-top:1px solid var(--line)}
-.member .workspace-menu>*::before{content:'';grid-row:1/3;width:48px;height:48px;border-radius:14px;background:var(--tint,var(--blue-soft))}
-.member .workspace-menu>*::after{content:'';position:absolute;left:28px;top:50%;width:24px;height:24px;margin-top:-12px;background:var(--tone,var(--blue));-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.member .workspace-menu>*::before{content:'';grid-row:1/3;width:48px;height:48px;border-radius:14px;background:var(--tint,var(--soft))}
+.member .workspace-menu>*::after{content:'';position:absolute;left:28px;top:50%;width:24px;height:24px;margin-top:-12px;background:var(--tone,var(--main));-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .member .workspace-menu>:nth-child(2){--i:url(assets/feed/i-search.svg);--tint:var(--gold-soft);--tone:var(--gold)}
 .member .workspace-menu>:nth-child(3){--i:url(assets/feed/i-work.svg);--tint:var(--green-soft);--tone:var(--green)}
-.member .workspace-menu>:nth-child(4){--i:url(assets/feed/i-user.svg);--tint:#efe7ff;--tone:#5b21b6}
+.member .workspace-menu>:nth-child(4){--i:url(assets/feed/i-user.svg);--tint:#e9e4da;--tone:#4a4438}
 .member .workspace-menu>:nth-child(5){--i:url(assets/feed/i-gear.svg);--tint:var(--page);--tone:var(--grey)}
 .member .workspace-menu strong{font-size:18px;align-self:end;grid-column:2/4}.member .workspace-menu span{color:var(--grey);font-size:15px;align-self:start;grid-column:2/4}
 
@@ -63,9 +63,9 @@
 /* Which side to show: two halves of one switch. */
 .member :is(.network-paths,.workspace-tabs,.owner-control-tabs,.health-groups){display:flex;gap:6px;background:#fff;border-radius:16px;padding:6px;flex-wrap:wrap}
 .member .mission-card :is(.workspace-tabs,.owner-control-tabs,.health-groups){background:var(--page)}
-.member :is(.network-path,.workspace-tab,.owner-control-tabs .btn,.health-groups .btn){appearance:none;border:0;flex:1 1 120px;min-height:52px;padding:10px 12px;border-radius:12px;background:none;color:var(--grey);font:700 16px/1.25 Figtree,system-ui,sans-serif;text-align:center;cursor:pointer}
+.member :is(.network-path,.workspace-tab,.owner-control-tabs .btn,.health-groups .btn){appearance:none;border:0;flex:1 1 120px;min-height:52px;padding:10px 12px;border-radius:12px;background:none;color:var(--grey);font:700 16px/1.25 Arial,Helvetica,sans-serif;text-align:center;cursor:pointer}
 .member .network-path span{display:none}
-.member :is(.network-path,.workspace-tab,.owner-control-tabs .btn,.health-groups .btn):is([aria-pressed=true],[aria-selected=true],[aria-current]){background:var(--blue);color:#fff}
+.member :is(.network-path,.workspace-tab,.owner-control-tabs .btn,.health-groups .btn):is([aria-pressed=true],[aria-selected=true],[aria-current]){background:var(--main);color:#fff}
 
 /* Conversation. */
 .member .network-conversation{display:grid;gap:12px}.member .network-conversation ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -80,13 +80,13 @@
 /* Letting an assistant in. */
 .approve{display:grid;gap:14px}.approve :is(section,form,fieldset,details){display:grid;gap:14px}.approve fieldset{border:0;margin:0;padding:0}
 .approve label{display:grid;gap:8px;font-weight:700}.approve legend{font-weight:700;font-size:19px;padding:0;margin-bottom:10px}
-.approve .assistant-level{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #c9d0dc;border-radius:14px;padding:14px;cursor:pointer}.approve .assistant-level:has(:checked){border-color:var(--blue);background:var(--blue-soft)}
+.approve .assistant-level{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #a49e93;border-radius:14px;padding:14px;cursor:pointer}.approve .assistant-level:has(:checked){border-color:var(--main);background:var(--soft)}
 .assistant-level small{display:block;font-weight:400;color:var(--grey);font-size:15px}
-.approve :is(.access-intro,.access-note){color:var(--grey);font-size:15px}.approve summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blue)}
+.approve :is(.access-intro,.access-note){color:var(--grey);font-size:15px}.approve summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--main)}
 .assistant-actions{display:flex;gap:10px;flex-wrap:wrap}.assistant-actions .access-button{flex:1 1 180px}
-.assistant-link{background:none;border:0;padding:0;min-height:44px;justify-self:start;color:var(--blue);font:600 15px/1 Figtree,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.assistant-link{background:none;border:0;padding:0;min-height:44px;justify-self:start;color:var(--main);font:600 15px/1 Arial,Helvetica,sans-serif;text-decoration:underline;cursor:pointer}
 .approve h1:focus{outline:0}
 .member details.mission-card{display:block}.member details.mission-card>summary{margin:-8px 0}.member details.mission-card[open]>summary{margin-bottom:6px}
 .member :is(#projectOverview,#builderProfile,#cloudTaskSection,#cloudTasks,.profile-essentials,.publication-review){display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .member :is(#projectOverview,#builderProfile,#cloudTasks,.profile-essentials)>.btn{justify-self:start}
-.member .experience-prompt{appearance:none;border:0;background:none;padding:0;min-height:44px;justify-self:start;color:var(--blue);font:600 16px/1.3 Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}
+.member .experience-prompt{appearance:none;border:0;background:none;padding:0;min-height:44px;justify-self:start;color:var(--main);font:600 16px/1.3 Arial,Helvetica,sans-serif;text-align:left;cursor:pointer}

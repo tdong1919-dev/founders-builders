@@ -24,3 +24,12 @@ test('feed cards show a price, a time and steady initials without trusting membe
  assert.equal(time(60),'1 hour');assert.equal(time(90),'1 hr 30 min');assert.equal(time(undefined),'');assert.equal(initials('Maria de Santos'),'MD');assert.equal(initials('<script>'),'?');assert.equal(hue('p1'),hue('p1'));
  assert.doesNotMatch(read('feed.js'),/innerHTML|localStorage|sessionStorage/);
 });
+test('Home keeps its plain event words while the feed gets date tiles',()=>{
+ const run=className=>{const node=tag=>({tag,className:'',children:[],textContent:'',append(...c){this.children.push(...c);},setAttribute(){},hidden:true,classList:{contains:k=>className===k}}),list=node('ul');
+  require('node:vm').runInNewContext(read('community-events.js'),{window:{document:{getElementById:id=>id==='nextEvents'?list:null,createElement:node}}});return list;};
+ const home=run('next-events'),feed=run('dates');assert.equal(home.hidden,false);assert.ok(home.children.length&&feed.children.length);
+ assert.deepEqual(home.children[0].children.map(c=>c.className||c.tag),['next-events__when','a','next-events__where']);assert.deepEqual(feed.children[0].children.map(c=>c.className),['day','dates__text']);
+});
+test('the feed wears the Founders & Builders brand and loads no outside fonts',()=>{
+ const css=read('feed.css');assert.match(css,/#f5f2eb/);assert.match(css,/Georgia/);assert.doesNotMatch(css,/@font-face|https?:/);for(const name of PAGES)assert.match(read(name),/fb-monogram\.svg/,name);
+});

@@ -1,9 +1,9 @@
 # Two looks, on purpose
 
-Since December 2026 the home page keeps "quiet ambition" (below). Every other live page uses the social look Crystal chose: `feed.css`, plus `feed-member.css` in the member area and on the assistant approval page. Those pages load no other stylesheet and have `<body class="feed">`.
+Since December 2026 the home page keeps "quiet ambition" (below). Every other live page uses the social feed layout Crystal chose: `feed.css`, plus `feed-member.css` in the member area and on the assistant approval page. Those pages load no other stylesheet and have `<body class="feed">`.
 
 - One bar and one footer, repeated in each page and in `sandbox/public-directory.mjs`. `tests/feed-pages.test.cjs` fails if a copy drifts.
-- Icons and drawings live in `assets/feed/`; the font (Figtree, open licence) in `assets/fonts/`.
+- It keeps the brand from the home page: cream paper, charcoal, bronze, serif titles, the monogram, and dotted drawings with one glowing dot. `node scripts/draw-dots.mjs` draws the pictures in `assets/feed/` from the home page's own shapes. No external fonts.
 - Members have no photos yet, so they get initials on a steady colour.
 - Example people are labelled as made up. Never show invented posts, likes or counts.
 
