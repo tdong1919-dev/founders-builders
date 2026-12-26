@@ -222,3 +222,4 @@ div.wrap__head{display:grid;gap:4px}
 .feed .intro{border-color:var(--bronze)}.feed .intro .post__acts{padding:0;justify-self:stretch}@media(min-width:1000px){.feed .intro{display:none}}@media(max-width:999px){.feed .intro--side{display:none}}
 /* On a laptop, pictures stay short so the words and buttons are on the first screen. */
 @media(min-width:761px){.post__pic{aspect-ratio:auto;height:190px;object-fit:contain;background:#efe8db}.post__pic:is([src$="table.svg"],[src$="stage.svg"]){background:#201f1e}.post__pic:is([src$="cake.svg"],[src$="idea.svg"]){background:#f7eadb}}
+.bar .btn{white-space:nowrap}
