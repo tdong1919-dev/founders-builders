@@ -1,11 +1,11 @@
 {
   "name": "Founders & Builders",
-  "status": "MCP endpoint deployed; external client acceptance pending",
+  "status": "Private beta. Public look-ups and member sign-in are live; tests with outside assistants are still to come.",
   "connection_page": "https://community.foundersandbuilders.workers.dev/connect-agent.html",
   "existing_commands": "https://community.foundersandbuilders.workers.dev/agent-workspace.json",
   "a2a": {
     "available": true,
-    "stage": "Private owner-handoff pilot deployed; external JIDOKA EA acceptance pending",
+    "stage": "Private pilot: an agent and its own owner. A test with a real outside agent is still to come.",
     "card": "https://community.foundersandbuilders.workers.dev/.well-known/agent-card.json",
     "protocolVersion": "1.0",
     "methods": [
@@ -28,26 +28,6 @@
     "authentication": "Owner-issued task-scoped bearer credential; no OAuth discovery yet",
     "mutation_retries": "Supply a unique requestKey UUID per intended action; reuse for the same retry only"
   },
-  "chatgpt": {
-    "endpoint": "https://community.foundersandbuilders.workers.dev/mcp",
-    "scope": "Public connection guidance, Agent Card, and explicitly opted-in public cards only. No private records or task execution.",
-    "tools": [
-      "get_founders_builders_connection",
-      "get_founders_builders_agent_card",
-      "list_public_opportunities",
-      "list_public_builder_capabilities"
-    ],
-    "private_access": "The direct Supabase MCP endpoint uses a task credential. A native ChatGPT private-data connection needs a compatible owner-authorization flow; it is not enabled by repository access."
-  },
-  "public_discovery": {
-    "available": true,
-    "stage": "Deployed; owner publication and live two-account acceptance pending",
-    "tools": [
-      "list_public_opportunities",
-      "list_public_builder_capabilities"
-    ],
-    "scope": "Only explicitly owner-approved public cards. Existing beta visibility does not opt anyone into public discovery. No full briefs, private profile text, contact fields, reviews or conversations."
-  },
   "member_assistants": {
     "endpoint": "https://community.foundersandbuilders.workers.dev/assistant",
     "authentication": "OAuth 2.1 with PKCE and dynamic client registration; each member approves what their assistant may do",
@@ -58,5 +38,27 @@
       "Grok"
     ],
     "guide": "https://community.foundersandbuilders.workers.dev/connect-agent.html"
+  },
+  "guide": "https://community.foundersandbuilders.workers.dev/llms.txt",
+  "events": "https://community.foundersandbuilders.workers.dev/events.json",
+  "public_lookup": {
+    "endpoint": "https://community.foundersandbuilders.workers.dev/mcp",
+    "authentication": "None",
+    "transport": "MCP over HTTP POST, JSON responses",
+    "protocol_versions": [
+      "2026-07-28",
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26"
+    ],
+    "scope": "Cards that members chose to make public, events and this information. No private records.",
+    "tools": [
+      "list_public_opportunities",
+      "list_public_people",
+      "list_public_builder_capabilities",
+      "list_events",
+      "get_founders_builders_connection",
+      "get_founders_builders_agent_card"
+    ]
   }
 }

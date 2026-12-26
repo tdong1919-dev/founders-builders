@@ -1,6 +1,6 @@
 {
   "name": "Founders & Builders owner-handoff pilot",
-  "status": "Deployed; real JIDOKA EA host acceptance pending",
+  "status": "Live as a private pilot; outside agent acceptance pending",
   "card": "https://community.foundersandbuilders.workers.dev/.well-known/agent-card.json",
   "endpoint": "https://ijvokvffhcvakaultzfk.supabase.co/functions/v1/fb-collaboration/a2a",
   "protocol": "A2A 1.0 JSON-RPC subset",
