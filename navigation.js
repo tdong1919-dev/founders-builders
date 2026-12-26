@@ -1,8 +1,17 @@
-/* Shared navigation only: no accounts, storage, analytics or API requests. */
+/* Shared navigation only: no accounts, analytics or API requests. */
 (function () {
   'use strict';
   var nav = document.getElementById('nav'), links = document.getElementById('primaryLinks'), toggle = document.getElementById('navToggle');
   var year = document.getElementById('year'); if (year) year.textContent = new Date().getFullYear();
+  // Signed-in members don't need "Join free". This only checks that this tab has a current sign-in; it never reads who it is.
+  try {
+    var saved = JSON.parse(window.sessionStorage.getItem('fb.cloud.session.v1') || 'null');
+    if (saved && saved.until > Date.now()) {
+      document.body.classList.add('is-member');
+      document.querySelectorAll('[data-member-href]').forEach(function (a) { a.setAttribute('href', a.getAttribute('data-member-href')); });
+      document.querySelectorAll('[data-signed-out]').forEach(function (el) { el.hidden = true; });
+    }
+  } catch (error) { /* Storage can be blocked. The page works the same without it. */ }
   // A link into a collapsed step must reveal it, including after same-page navigation.
   function revealStep() {
     var hash = window.location && window.location.hash;

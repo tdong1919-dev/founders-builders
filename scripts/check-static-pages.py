@@ -4,6 +4,9 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 
+# The member area builds these two sections after sign-in (people-workspace.js).
+RUNTIME_ANCHORS = {'cloud-workspace.html': {'shareOpportunity', 'myProfile'}}
+
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -44,7 +47,7 @@ def main():
                 continue  # Tested server-rendered public discovery routes.
             if not target.exists():
                 errors.append(f'{path.name}: missing local target {link}')
-            elif url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
+            elif url.fragment and target in pages and unquote(url.fragment) not in {*pages[target].ids, *RUNTIME_ANCHORS.get(target.name, ())}:
                 errors.append(f'{path.name}: missing anchor {link}')
     if errors:
         raise SystemExit('\n'.join(errors))

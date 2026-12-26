@@ -3,8 +3,8 @@
  'use strict';
  const $=id=>document.getElementById(id),form=$('betaRequestForm'),button=$('betaSubmit'),status=$('betaRequestStatus');let busy=false;
  const questions={
-  founder:['What do you need help with?','A sentence or two is plenty. What have you tried so far, and what would “done” look like?'],
-  builder:['What could you help with?','A sentence or two is plenty. What are you good at, and what would you like to get better at?'],
+  founder:['What do you need help with?','A sentence or two is plenty.'],
+  builder:['What could you help with?','A sentence or two is plenty.'],
   both:['What do you need, and what could you offer?','A sentence or two about each is plenty.']
  };
  function ask(){const [label,hint]=questions[$('betaRole').value]||questions.founder;$('betaNeedLabel').textContent=label;$('betaNeedHint').textContent=hint;}

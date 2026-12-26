@@ -4,9 +4,9 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 const {COUNT, shapes, place, words} = createRequire(import.meta.url)('../journey.js');
 
-test('every scene on the home and pitch pages names a complete, drawable shape', async () => {
+test('every scene on the home page names a complete, drawable shape', async () => {
   const forms = shapes();
-  for (const name of ['index.html', 'pitch.html']) {
+  for (const name of ['index.html']) {
     const html = await readFile(new URL('../' + name, import.meta.url), 'utf8');
     const scenes = html.match(/<section class="scene/g) || [], named = [...html.matchAll(/<section class="scene[^"]*" data-shape="([^"]+)"/g)].map(m => m[1]);
     assert.equal(named.length, scenes.length, name);

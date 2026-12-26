@@ -17,15 +17,15 @@ test('navigation closes after following a link or clicking outside',()=>{
  const s=setup();s.handlers['toggle-click']();s.handlers['link-click']();assert.equal(s.attrs['aria-expanded'],'false');
  s.handlers['toggle-click']();s.handlers.click({target:'outside'});assert.equal(s.classes.has('open'),false);
 });
-test('every full-navigation branded page keeps the same four primary destinations',()=>{
+test('the home page, the one live page in the original look, keeps its four primary destinations',()=>{
  const root=path.resolve(__dirname,'..'),retired=require('../scripts/retired-pages.json');let count=0;
  for(const name of fs.readdirSync(root).filter(n=>n.endsWith('.html'))){
-  const html=fs.readFileSync(path.join(root,name),'utf8');if(retired[name]||!html.includes('brand-system.css'))continue;if(name==='quick-tour.html'){assert.match(html,/id="navToggle"/);assert.match(html,/id="tourFounder"/);continue;}count++;
+  const html=fs.readFileSync(path.join(root,name),'utf8');if(retired[name]||!html.includes('brand-system.css'))continue;count++; // The social pages have their own bar: tests/feed-pages.test.cjs.
   const nav=html.match(/<nav class="nav__links"[^>]*>([\s\S]*?)<\/nav>/);assert.ok(nav, name);
   assert.deepEqual([...nav[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1].replace(/^\//,'')),['quick-tour.html','community.html','pitch.html','cloud-workspace.html'],name);
   assert.ok(html.includes('navigation.js'),name);assert.ok(html.includes('aria-controls="primaryLinks"'),name);
  }
- assert.ok(count>=14);
+ assert.equal(count,1);
 });
 test('direct links reveal collapsed journey steps on initial load and hash changes',()=>{
  const events={},outer={tagName:'DETAILS',open:false,parentElement:null};
@@ -46,7 +46,7 @@ test('production entry points share the same header structure and menu semantics
  const root=path.resolve(__dirname,'..');
  const pages=fs.readdirSync(root).filter(n=>n.endsWith('.html')&&!['atelier-concept.html','brand-kit.html'].includes(n));
  for(const name of pages){
-  const html=fs.readFileSync(path.join(root,name),'utf8');
+  const html=fs.readFileSync(path.join(root,name),'utf8');if(html.includes('<body class="feed">'))continue; // Checked in tests/feed-pages.test.cjs.
   assert.match(html,/<header class="nav scrolled" id="nav">/,name);
   assert.match(html,/<span class="brand__name">Founders <span class="amp">&amp;<\/span> Builders<\/span>/,name);
   assert.match(html,/id="navToggle"[^>]*aria-controls="primaryLinks"[^>]*aria-expanded="false"/,name);
