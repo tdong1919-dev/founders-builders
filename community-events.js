@@ -134,16 +134,23 @@
     return node;
   }
 
-  // Community page: show what is next. The page's plain links stay in place if this cannot run.
+  function dayTile(event) {
+    var p = event.date.split("-").map(Number), tile = make("span", "day", new Date(Date.UTC(p[0], p[1] - 1, 1)).toLocaleDateString("en-US", { timeZone: "UTC", month: "short" }));
+    tile.append(make("b", "", String(p[2])));
+    tile.setAttribute("aria-hidden", "true"); // The words beside it say the date.
+    return tile;
+  }
+
+  // The feed: show what is next. The page's plain links stay in place if this cannot run.
   var list = doc.getElementById("nextEvents");
   if (list) {
     next().forEach(function (event) {
-      var item = make("li");
-      item.append(
-        make("span", "next-events__when", formatDate(event.date) + " · " + event.time),
+      var item = make("li"), words = make("div", "dates__text");
+      words.append(
         anchor(event.detailsPage || event.rsvpLink, event.title, !event.detailsPage),
-        make("span", "next-events__where", event.location)
+        make("span", "", formatDate(event.date) + " · " + event.time)
       );
+      item.append(dayTile(event), words);
       list.append(item);
     });
     list.hidden = false;
@@ -153,24 +160,25 @@
   var full = doc.getElementById("eventList");
   if (full) {
     next().forEach(function (event) {
-      var item = make("li"), actions = make("div", "event-list__actions");
+      var item = make("li"), words = make("div", "dates__text"), actions = make("div", "dates__acts");
       var day = new Date(event.date + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
-      item.append(
+      words.append(
         make("h2", "", event.title),
-        make("p", "event-list__when", event.repeats ? "Every " + day + ", " + event.time + ". Next: " + formatDate(event.date) + "." : formatDate(event.date) + " · " + event.time),
-        make("p", "", event.description),
-        make("p", "event-list__where", event.location)
+        make("p", "", event.repeats ? "Every " + day + ", " + event.time : formatDate(event.date) + " · " + event.time),
+        make("p", "", event.repeats ? "Online" : event.location)
       );
       var main = event.detailsPage ? anchor(event.detailsPage, "See how it works") : anchor(event.rsvpLink, "RSVP on Meetup", true);
       main.className = "btn";
       actions.append(main);
       var google = googleCalendar(event);
       if (google) {
-        var add = make("span", "event-list__add", "Add to calendar: ");
-        add.append(anchor(google, "Google", true), " or ", anchor("assets/calendar/" + event.series + ".ics", "Apple and Outlook"));
+        var add = make("span", "dates__add", "Add to calendar: ");
+        add.append(anchor(google, "Google", true), "or", anchor("assets/calendar/" + event.series + ".ics", "Apple and Outlook"));
         actions.append(add);
       }
-      item.append(actions);
+      var more = make("details", "dates__more");
+      more.append(make("summary", "", "What happens"), make("p", "", event.description));
+      item.append(dayTile(event), words, more, actions);
       full.append(item);
     });
     full.hidden = false;

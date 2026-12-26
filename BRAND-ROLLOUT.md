@@ -1,3 +1,12 @@
+# Two looks, on purpose
+
+Since December 2026 the home page keeps "quiet ambition" (below). Every other live page uses the social look Crystal chose: `feed.css`, plus `feed-member.css` in the member area and on the assistant approval page. Those pages load no other stylesheet and have `<body class="feed">`.
+
+- One bar and one footer, repeated in each page and in `sandbox/public-directory.mjs`. `tests/feed-pages.test.cjs` fails if a copy drifts.
+- Icons and drawings live in `assets/feed/`; the font (Figtree, open licence) in `assets/fonts/`.
+- Members have no photos yet, so they get initials on a steady colour.
+- Example people are labelled as made up. Never show invented posts, likes or counts.
+
 # Quiet ambition · shared brand rollout
 
 All 58 root pages load platform-brand.css as their last stylesheet and use the same monogram favicon. Existing product pages also use brand-cohesive on body, scoping the legacy component refinements. The immersive journey, earlier quiet concept, beta entry and short tour keep their purposeful compositions; no workspace gains pinned storytelling or continuous motion.
