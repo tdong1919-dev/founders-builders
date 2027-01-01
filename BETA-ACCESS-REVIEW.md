@@ -34,8 +34,26 @@ Desktop/mobile browser visual and measured performance verification remain pendi
 
 The join form now asks what the person needs or can offer (`need`, up to 600 characters) before the email. `fb_request_to_join` stores it and says which email to send; `emails.mjs` holds the three fixed messages. Each address gets at most one email a day and three in total, the messages never repeat what someone typed, and the website's answer is the same whether or not we already know the address. A later request never overwrites an earlier need. An already approved person gets a "you can sign in" email instead.
 
-The page and email say we aim to write back within 3 days. Approving someone still sends no email, so write to them.
+The page and email say we aim to write back within 3 days. Since January 2027, approving someone emails them (see below).
 
 `fb_pitch_updates` keeps the addresses that asked to hear when pitch applications open. List them with `select email, created_at from public.fb_pitch_updates order by created_at;`.
 
 Release order: the `20261225010000_join_need_and_updates.sql` migration, then the `fb-beta-access` function (three files), then the website. The migration only adds, so the earlier function keeps working in between.
+
+## Approval emails and pitch applications (January 1, 2027)
+
+**Approval emails.** Adding or reactivating a person in `fb_shared_approved_accounts` is the approval. Every 5 minutes the `fb-beta-approval-emails` job looks for approved people who asked to join and haven't been told. If there are any, it calls `fb-beta-access/approvals` with the existing dispatch token from the vault. Each person gets one email. A failed send is retried up to 12 times over about 6 days, with waits that double each time, so an email outage doesn't lose anyone. To try again right away, set `approval_attempts=0, approval_tried_at=null` for that request. People approved before the migration were marked as told. Anyone who still hasn't been told:
+
+```sql
+select email, approval_attempts, approval_tried_at from public.fb_beta_access_requests r
+where approval_emailed_at is null and exists (select 1 from public.fb_shared_approved_accounts a where lower(a.email)=r.email and a.active);
+```
+
+**Pitch applications.** `pitch-apply.html` is the form, `fb_pitch_applications` holds the answers, and the owner gets a private note about each one. Applications are closed in two places, and both must be opened:
+
+1. Website: in `pitch-settings.js` set `prize`, `closes` and `rules` (a published page), then `open:true`, and publish. `tests/pitch-applications.test.cjs` fails if any of them is missing. Also update the prize words and the "not open yet" sentence on `pitch.html` for people without JavaScript.
+2. Database: `update public.fb_pitch_settings set closes_at='2027-02-13 23:59:59-05', is_open=true where id=1;` with the real closing date. To stop early, set `is_open=false`.
+
+Then email the people in `fb_pitch_updates`, who asked to hear when applications open. Read applications with `select * from public.fb_pitch_applications order by created_at;`. Someone who applies twice has two rows; use the newest. All of them are deleted on May 28, 2027, 90 days after the competition, so export anything you need to keep.
+
+Release order: the `20270101210000_approval_emails_and_pitch_applications.sql` and `20270101213000_approval_email_backoff.sql` migrations, then the `fb-beta-access` function, then the website.

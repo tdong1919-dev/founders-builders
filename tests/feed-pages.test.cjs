@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),retired=require('../scripts/retired-pages.json');
-const PAGES=['404','about','assistant-approve','beta-access','calendar','cloud-workspace','community','connect-agent','pitch','post','privacy','project-preview','questions','quick-tour','report-listing','resources','terms'].map(n=>n+'.html');
+const PAGES=['404','about','assistant-approve','beta-access','calendar','cloud-workspace','community','connect-agent','pitch','pitch-apply','post','privacy','project-preview','questions','quick-tour','report-listing','resources','terms'].map(n=>n+'.html');
 const part=(html,tag)=>html.match(new RegExp('<'+tag+' class="(?:bar|foot)">[\\s\\S]*?</'+tag+'>'))?.[0].replaceAll(' aria-current="page"','');
 test('every social page shares one bar and one footer, including the pages the server builds',async()=>{
  const {createPublicDirectory,createPeopleDirectory}=await import('../sandbox/public-directory.mjs'),empty={fetcher:async()=>Response.json({data:{items:[],nextOffset:null}})};

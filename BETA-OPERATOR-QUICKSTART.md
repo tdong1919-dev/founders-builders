@@ -20,7 +20,7 @@ Verify the request/address through the normal invitation process. An unverified 
 node scripts/beta-admin.mjs approve --email person@example.invalid --created-at 2026-11-13T00:00:00Z --verified
 ```
 
-Review and run the resulting transaction. It requires that exact request to remain pending; a stale/missing request fails. It activates that exact address and marks its request invited. No email is sent and no marketing subscription is created. The participant requests their sign-in email from Workspace themselves. Never reuse this fictional address in a real invitation.
+Review and run the resulting transaction. It requires that exact request to remain pending; a stale/missing request fails. It activates that exact address and marks its request invited. A welcome email goes out within about 5 minutes, once per person, and no marketing subscription is created. The participant requests their sign-in email from Workspace themselves. Never reuse this fictional address in a real invitation.
 
 ## 3. Review a report
 

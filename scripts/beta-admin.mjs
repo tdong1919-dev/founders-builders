@@ -20,7 +20,7 @@ do $fb$ declare target text:=${quote(address)}; reviewed_at timestamptz:=${quote
  update public.fb_beta_access_requests set status='invited' where email=target and status='pending' and created_at=reviewed_at;
 end $fb$;
 commit;
--- Approval sends no email. Tell them they can sign in at /cloud-workspace.html with this address. Reversing an accidental approval also requires revoking agent grants.`;
+-- They get a welcome email within about 5 minutes. Reversing an accidental approval also requires revoking agent grants.`;
  }
  if(action==='review-report'){
   const id=uuid(args.id),rev=revision(args.revision),expected=args.expectedStatus||'pending';if(!['pending','needs_followup'].includes(expected))throw Error('Choose pending or needs_followup as the expected status.');if(!['resolved','dismissed','needs_followup'].includes(args.outcome)||typeof args.note!=='string'||!args.note.trim()||args.note.length>500)throw Error('Choose resolved, dismissed, or needs_followup and a short factual review note.');
