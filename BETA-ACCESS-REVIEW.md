@@ -42,7 +42,7 @@ Release order: the `20261225010000_join_need_and_updates.sql` migration, then th
 
 ## Approval emails and pitch applications (January 1, 2027)
 
-**Approval emails.** Adding or reactivating a person in `fb_shared_approved_accounts` is the approval. Every 5 minutes the `fb-beta-approval-emails` job looks for approved people who asked to join and haven't been told. If there are any, it calls `fb-beta-access/approvals` with the existing dispatch token from the vault. Each person gets one email. A failed send is retried up to five times with the same id, so the provider can drop repeats. People approved before the migration were marked as told. Anyone who still hasn't been told:
+**Approval emails.** Adding or reactivating a person in `fb_shared_approved_accounts` is the approval. Every 5 minutes the `fb-beta-approval-emails` job looks for approved people who asked to join and haven't been told. If there are any, it calls `fb-beta-access/approvals` with the existing dispatch token from the vault. Each person gets one email. A failed send is retried up to 12 times over about 6 days, with waits that double each time, so an email outage doesn't lose anyone. To try again right away, set `approval_attempts=0, approval_tried_at=null` for that request. People approved before the migration were marked as told. Anyone who still hasn't been told:
 
 ```sql
 select email, approval_attempts, approval_tried_at from public.fb_beta_access_requests r
@@ -56,4 +56,4 @@ where approval_emailed_at is null and exists (select 1 from public.fb_shared_app
 
 Then email the people in `fb_pitch_updates`, who asked to hear when applications open. Read applications with `select * from public.fb_pitch_applications order by created_at;`. Someone who applies twice has two rows; use the newest. All of them are deleted on May 28, 2027, 90 days after the competition, so export anything you need to keep.
 
-Release order: the `20270101210000_approval_emails_and_pitch_applications.sql` migration, then the `fb-beta-access` function, then the website.
+Release order: the `20270101210000_approval_emails_and_pitch_applications.sql` and `20270101213000_approval_email_backoff.sql` migrations, then the `fb-beta-access` function, then the website.
