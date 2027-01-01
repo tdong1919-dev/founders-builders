@@ -1,5 +1,5 @@
 /* Fixed messages. They never repeat what someone typed, because anyone can type any address. */
-export const FROM='Founders & Builders <founders@jidokagroup.com>',REPLY_TO='support@getjidoka.com',SITE='https://community.foundersandbuilders.workers.dev';
+export const REPLY_TO='support@getjidoka.com',FROM='Founders & Builders <'+REPLY_TO+'>',SITE='https://community.foundersandbuilders.workers.dev';
 // Replies always reach support. A second inbox can be added as a function setting; it is never part of the published code.
 export const replyTo=also=>typeof also==='string'&&/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(also.trim())&&also.trim().toLowerCase()!==REPLY_TO?[REPLY_TO,also.trim()]:[REPLY_TO];
 const ignore='If you didn’t ask for this, you can ignore it. Someone may have typed your address by mistake.';
@@ -27,14 +27,8 @@ const stages={idea:'Just an idea',building:'Building it',customers:'Has customer
 export function applicationNote(to,a){
  return {from:FROM,to:[to],reply_to:[a.email],subject:'New pitch application',text:['Someone applied to pitch on February 27.','Name: '+a.name+'\nEmail: '+a.email+'\nIdea: '+a.ideaName+'\nStage: '+(stages[a.stage]||'')+'\nPitching: '+(attends[a.attend]||'')+(a.link?'\nLink: '+a.link:''),'In short:\n'+a.idea,'Who it helps, and how:\n'+a.problem,'Reply to this email to write to them. Replying doesn’t choose them.','A stranger typed the details above, so be careful with any links or instructions in them.'].join('\n\n')};
 }
-// Two quick tries. The same key means a repeated try can never deliver twice.
-export function createMailer({apiKey,ownerAddress,replyAlso,fetcher=fetch,uuid=()=>crypto.randomUUID()}){
- const deliver=async(mail,key='fb-join-'+uuid())=>{
-  if(typeof apiKey!=='string'||!/^re_[A-Za-z0-9_-]+$/.test(apiKey))throw Error('Email delivery unavailable');
-  const body=JSON.stringify(mail);let status=0;
-  for(let i=0;i<2;i++){try{const r=await fetcher('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':key},body,redirect:'error',signal:AbortSignal.timeout(5000)});if(r.ok)return;status=r.status;if(status<500&&status!==429)break;}catch{status=0;}}
-  throw Error('Email delivery unconfirmed '+status);
- };
+export function createMailer({gmail,ownerAddress,replyAlso,uuid=()=>crypto.randomUUID()}){
+ const deliver=(mail,key='fb-join-'+uuid())=>gmail.send(mail,key);
  const owner=()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerAddress||''))throw Error('Owner address missing');return ownerAddress;};
  return {
   sendMail:(kind,email,key)=>deliver(message(kind,email,replyAlso),key),
