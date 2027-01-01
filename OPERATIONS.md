@@ -4,7 +4,7 @@ Operator: JIDOKA Group. Accountable reviewer: Crystal. Support/privacy: founders
 
 ## Access and reports
 
-Keep approval-based access. Email-link delivery is limited to approved addresses: at least 90 seconds between requests and at most three per address/hour. Public beta requests do not approve accounts, create users, or subscribe anyone. Inbox intake has global/network caps and a 1,000-request ceiling. Never promise an email was sent for an unapproved address.
+Keep approval-based access. Email-link delivery is limited to approved addresses: at least 90 seconds between requests and at most three per address/hour. A send that definitely failed is given back (`fb_shared_release_login`); a timeout still counts. Public beta requests do not approve accounts, create users, or subscribe anyone. Inbox intake has global/network caps and a 1,000-request ceiling. Never promise an email was sent for an unapproved address.
 
 Crystal reviews private concerns in `body->'concerns'` of `public.fb_shared_cloud_state` through the owner-only Supabase dashboard. Select only required fields, keep details private, record status/reviewer outcome, and contact the reporter through the approved support workflow. No automatic removal, payment recovery or automated reports email is claimed. Account suspension: set the approved-account row `active=false` and revoke that person's agent grants; both are needed. Recheck denied access. Block new outreach is participant-controlled, applies both directions, and leaves delivery/feedback/closing available. It does not hide previously shared content.
 

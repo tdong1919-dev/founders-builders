@@ -5,7 +5,7 @@ const secret=()=> 'fb_agent_'+btoa(String.fromCharCode(...crypto.getRandomValues
 const readonly=new Set(['a2aGet','agentContext','list','readTask','matchTask','readContribution','activity','exportCredit','report','agentAudit','accountSettings','assistantReview','assistantDecline']);
 // A key issued to an outside app is not a person's sign-in, even when it names the person's account.
 const issuedToApp=token=>{if(token.startsWith('fbs_')||token.startsWith('fbr_'))return true;try{return Object.hasOwn(JSON.parse(atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/'))),'client_id');}catch{return false;}};
-export function createCloudHandler({load,commit,verifySession,reserveLogin,sendCode,origins,now=Date.now,notificationsAvailable=false,assistants=null}){
+export function createCloudHandler({load,commit,verifySession,reserveLogin,releaseLogin=async()=>{},sendCode,origins,now=Date.now,notificationsAvailable=false,assistants=null}){
  if(!origins?.length)throw Error('Explicit browser origins required.');
  return async request=>{
   const origin=request.headers.get('Origin'),cors=origin&&origins.includes(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{};
@@ -20,7 +20,11 @@ export function createCloudHandler({load,commit,verifySession,reserveLogin,sendC
    if(!input||typeof input.operation!=='string'||!input.params||typeof input.params!=='object'||Array.isArray(input.params))return reply({error:'invalid'},400);
    if(input.operation==='sendCode'){
     const email=typeof input.params.email==='string'?input.params.email.trim().toLowerCase():'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return reply({error:'invalid',message:'Enter a valid email address.'},400);
-    if(await reserveLogin(email))await sendCode(email);
+    if(await reserveLogin(email))try{await sendCode(email);}catch(error){
+     // Only a definite refusal gives the try back. After a timeout the email may still arrive.
+     if(error.notSent)await releaseLogin(email).catch(()=>{});
+     throw error;
+    }
     return reply({data:{message:'Check your inbox and spam folder. Approved accounts receive a link when email limits allow. Wait at least 90 seconds before trying again.'}});
    }
    if(input.operation==='discoverPublic'){
@@ -60,6 +64,6 @@ export function createCloudHandler({load,commit,verifySession,reserveLogin,sendC
     if(await commit(snapshot.revision,state))return reply(result,status);
    }
    return reply({error:'conflict',message:'Shared progress changed. Refresh and retry; nothing was overwritten.'},409);
-  }catch(error){if(error.code==='email_rate_limited')return reply({error:'email_rate_limited',message:'No sign-in email was sent: the app has reached its email sending limit. Please wait up to an hour before trying once more.'},429);return reply({error:'unavailable',message:'Cloud service is unavailable. No success was confirmed.'},503);}
+  }catch(error){if(error.code==='email_rate_limited')return reply({error:'email_rate_limited',message:'No sign-in email was sent: the app has reached its email sending limit. Please wait up to an hour before trying once more.'},429);if(error.notSent)return reply({error:'email_failed',message:'We couldn’t send your sign-in email. That one doesn’t count, so please try again in two minutes.'},503);return reply({error:'unavailable',message:'Cloud service is unavailable. No success was confirmed.'},503);}
  };
 }

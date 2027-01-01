@@ -21,7 +21,7 @@
   document.title='Connect '+details.assistant+' | Founders & Builders';status('');show('approveChoice');$('approveTitle').focus();
  }
  function leave(result){if(!result?.redirectUrl)throw Error('This request was already used. Start again from your assistant.');client.suspend();status('Taking you back…');location.replace(result.redirectUrl);}
- $('approveEmailForm').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{await client.sendEmail($('approveEmail').value);$('approveCodeForm').hidden=false;status('If this address belongs to a member, a code is on its way. Check your spam folder too.');$('approveCode').focus();});});
+ $('approveEmailForm').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{await client.sendEmail($('approveEmail').value);$('approveCodeForm').hidden=false;status('If this address belongs to a member, a code is on its way. Check your spam folder too. Nothing after two minutes? Try again. We send up to three codes an hour, so after that, wait an hour.');$('approveCode').focus();});});
  $('approveCodeForm').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{await client.verifyCode($('approveEmail').value,$('approveCode').value.trim());$('approveCode').value='';await review();});});
  $('approvePasswordForm').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{try{await client.signInPassword($('approvePasswordEmail').value,$('approvePassword').value);}finally{$('approvePassword').value='';}await review();});});
  $('approveForm').addEventListener('submit',e=>{e.preventDefault();attempt(async()=>{const level=document.querySelector('input[name="level"]:checked').value;leave(await client.execute('assistantApprove',{...request,level,confirm:true}));});});

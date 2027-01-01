@@ -21,7 +21,8 @@ const handler=createCloudHandler({notificationsAvailable,assistants,
  origins,
  load:()=>rpc('fb_shared_load'),commit:(revision,state)=>rpc('fb_shared_commit',{p_revision:revision,p_state:state}),
  reserveLogin:email=>rpc('fb_shared_reserve_login',{p_email:email}),
- sendCode:async email=>{const r=await fetch(url+'/auth/v1/otp?redirect_to='+encodeURIComponent('https://community.foundersandbuilders.workers.dev/cloud-workspace.html'),{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true}),signal:AbortSignal.timeout(10000)});if(!r.ok){const error=Error('Email could not be sent');if(r.status===429)Object.assign(error,{code:'email_rate_limited'});throw error;}},
+ releaseLogin:email=>rpc('fb_shared_release_login',{p_email:email}),
+ sendCode:async email=>{const r=await fetch(url+'/auth/v1/otp?redirect_to='+encodeURIComponent('https://community.foundersandbuilders.workers.dev/cloud-workspace.html'),{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true}),signal:AbortSignal.timeout(10000)});if(!r.ok){const error=Object.assign(Error('Email could not be sent'),{notSent:true});if(r.status===429)Object.assign(error,{code:'email_rate_limited'});throw error;}},
  verifySession:async token=>{try{const r=await fetch(url+'/auth/v1/user',{headers:{apikey:publicKey,Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)});if(!r.ok)return null;const user=await r.json();return user.id&&user.email_confirmed_at&&await rpc('fb_shared_is_approved',{p_email:user.email})?{id:user.id,email:user.email}:null;}catch{return null;}}
 });
 const mcp=createMcpHandler({command:handler,origins});
