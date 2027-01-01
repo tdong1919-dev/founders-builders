@@ -14,7 +14,7 @@ test('applications open on the website only with a prize, a closing date and a p
 });
 test('the page starts closed, and each part shows only in its own state',()=>{
  for(const name of ['pitch.html','pitch-apply.html']){const html=read(name),parts=[...html.matchAll(/<[a-z]+[^>]* data-pitch="([^"]+)"([^>]*)>/g)];assert.ok(parts.length>=3,name);for(const [,when,rest] of parts)assert.equal(/ hidden/.test(rest),!when.split(' ').includes('soon'),name+' '+when);}
- assert.match(read('pitch-apply.html'),/name="robots" content="noindex/);assert.ok(read('privacy.html').includes('When you apply to pitch'));
+ assert.match(read('pitch-apply.html'),/name="robots" content="noindex/);assert.ok(read('privacy.html').includes('When you apply to pitch'));assert.match(read('pitch-apply.html'),/contact me about other opportunities/);assert.match(read('privacy.html'),/We keep applications after the competition/);assert.doesNotMatch(read('privacy.html'),/deleted within 90 days after/);
  const ids=['applyName','applyIdeaName','applyIdea','applyProblem','applyLink','applyEmail','applyConsent'];for(const id of ids)assert.doesNotMatch(read('pitch-apply.html').match(new RegExp('<(?:input|textarea) id="'+id+'"[^>]*>'))[0],/ name=/);
 });
 test('a good application is cleaned, saved, confirmed and passed to the owner',async()=>{
