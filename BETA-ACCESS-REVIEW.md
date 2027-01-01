@@ -54,6 +54,6 @@ where approval_emailed_at is null and exists (select 1 from public.fb_shared_app
 1. Website: in `pitch-settings.js` set `prize`, `closes` and `rules` (a published page), then `open:true`, and publish. `tests/pitch-applications.test.cjs` fails if any of them is missing. Also update the prize words and the "not open yet" sentence on `pitch.html` for people without JavaScript.
 2. Database: `update public.fb_pitch_settings set closes_at='2027-02-13 23:59:59-05', is_open=true where id=1;` with the real closing date. To stop early, set `is_open=false`.
 
-Then email the people in `fb_pitch_updates`, who asked to hear when applications open. Read applications with `select * from public.fb_pitch_applications order by created_at;`. Someone who applies twice has two rows; use the newest. All of them are deleted on May 28, 2027, 90 days after the competition, so export anything you need to keep.
+Then email the people in `fb_pitch_updates`, who asked to hear when applications open. Read applications with `select * from public.fb_pitch_applications order by created_at;`. Someone who applies twice has two rows; use the newest. They are kept after the competition (decided by the owner on January 1, 2027), because the form and privacy page say we may contact applicants about other things. Delete a person's rows when they ask.
 
-Release order: the `20270101210000_approval_emails_and_pitch_applications.sql` and `20270101213000_approval_email_backoff.sql` migrations, then the `fb-beta-access` function, then the website.
+Release order: the `20270101210000_approval_emails_and_pitch_applications.sql`, `20270101213000_approval_email_backoff.sql` and `20270101220000_keep_pitch_applications.sql` migrations, then the `fb-beta-access` function, then the website.
