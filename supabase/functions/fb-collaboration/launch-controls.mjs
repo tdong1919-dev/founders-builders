@@ -22,8 +22,8 @@ export function control(state,principal,operation,p,now,available){
  }
  if(operation==='reportConcern'){
   if(!['spam','harassment','privacy','misrepresentation','other'].includes(p.reason)||typeof p.details!=='string'||!p.details.trim()||p.details.length>1500)error('invalid','Choose a reason and add up to 1,500 characters.');
-  if(state.concerns.filter(r=>r.reporterId===user&&r.at>now-86400000).length>=5||state.concerns.length>=1000)error('quota','Report limit reached. Contact support@getjidoka.com for help.');
-  const report={id:crypto.randomUUID(),reporterId:user,contributionId:c.id,subjectId:other,reason:p.reason,details:p.details.trim(),at:now,status:'pending'};state.concerns.push(report);return {id:report.id,status:'pending',message:'Saved privately for operator review. For urgent concerns, email support@getjidoka.com. No automatic removal or email was sent.'};
+  if(state.concerns.filter(r=>r.reporterId===user&&r.at>now-86400000).length>=5||state.concerns.length>=1000)error('quota','Report limit reached. Contact foundersandbuilders28@gmail.com for help.');
+  const report={id:crypto.randomUUID(),reporterId:user,contributionId:c.id,subjectId:other,reason:p.reason,details:p.details.trim(),at:now,status:'pending'};state.concerns.push(report);return {id:report.id,status:'pending',message:'Saved privately for operator review. For urgent concerns, email foundersandbuilders28@gmail.com. No automatic removal or email was sent.'};
  }
  error('invalid','Unsupported account control.');
 }

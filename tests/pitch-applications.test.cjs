@@ -36,7 +36,7 @@ test('the owner note is plain text, and replying writes to the founder',async()=
 });
 test('approval emails need the schedule secret, go once each, and one failure never stops the rest',async()=>{
  const {createApprovalSender,createBetaHandler}=await import('../supabase/functions/fb-beta-access/handler.mjs'),{createMailer}=await import('../supabase/functions/fb-beta-access/emails.mjs');
- const keys=[],marked=[],token='b'.repeat(64),mailer=createMailer({apiKey:'re_test',fetcher:async(u,o)=>{keys.push(o.headers['Idempotency-Key']);return new Response('{}',{status:o.body.includes('bad@')?422:200});}});
+ const keys=[],marked=[],token='b'.repeat(64),mailer=createMailer({gmail:{send:async(mail,key)=>{keys.push(key);if(mail.to[0].startsWith('bad@'))throw Error('refused');}}});
  const sendApprovals=createApprovalSender({authorize:async t=>t===token,claim:async()=>[{id:'1',email:'bad@example.test'},{id:'2',email:'good@example.test'}],markSent:async id=>{marked.push(id);},sendMail:mailer.sendMail});
  const handler=createBetaHandler({save:async()=>'none',networkHash:async()=>'x',sendApprovals}),call=(auth,method='POST')=>handler(new Request('https://x.test/fb-beta-access/approvals',{method,headers:auth?{Authorization:'Bearer '+auth}:{}}));
  for(const wrong of [undefined,'c'.repeat(64),'short'])assert.equal((await call(wrong)).status,401);assert.equal((await call(token,'GET')).status,404);assert.equal(keys.length,0);

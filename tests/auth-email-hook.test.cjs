@@ -13,21 +13,21 @@ function signed(payload=event(),options={}) {
 }
 async function setup(overrides={}) {
  const api=await import('../supabase/functions/fb-auth-email/handler.mjs'),sent=[];
- const handler=api.createAuthEmail({Webhook,secret:'v1,'+secret,apiKey:'re_fictional_only',fetcher:async(url,options)=>{sent.push({url,options,mail:JSON.parse(options.body)});return Response.json({id:'provider-fixture-id'});},...overrides});
+ const handler=api.createAuthEmail({Webhook,secret:'v1,'+secret,mailer:{ready:true,send:async(mail,key)=>{sent.push({mail,key});}},...overrides});
  return {...api,handler,sent};
 }
 const status=async(s,request)=>(await s.handler(request)).status;
 test('signed real-library verification sends branded mail with explicit Reply-To and no client-controlled headers',async()=>{
  const s=await setup(),r=await s.handler(signed());
  assert.equal(r.status,200);assert.deepEqual(await r.json(),{});assert.equal(s.sent.length,1);
- const {mail,url,options}=s.sent[0];
- assert.equal(url,'https://api.resend.com/emails');assert.equal(mail.from,s.FROM);
- assert.deepEqual(mail.reply_to,['support@getjidoka.com']);assert.deepEqual(mail.to,['owner@example.invalid']);
+ const {mail,key}=s.sent[0];
+ assert.equal(mail.from,s.FROM);
+ assert.deepEqual(mail.reply_to,['foundersandbuilders28@gmail.com']);assert.deepEqual(mail.to,['owner@example.invalid']);
  assert.match(mail.html,/Crystal Dong/);assert.match(mail.html,/crystalthuydong/);
  assert.doesNotMatch(JSON.stringify(mail),/PRIVATE BIO|user_metadata|undefined|\{\{/);
  const link=new URL(mail.html.match(/href="(https:\/\/ijvok[^\"]+)"/)[1].replaceAll('&amp;','&'));
  assert.equal(link.searchParams.get('token'),fakeHash);assert.equal(link.searchParams.get('type'),'magiclink');assert.equal(link.searchParams.get('redirect_to'),s.WORKSPACE);
- assert.ok(!options.headers['Idempotency-Key'].includes('owner'));
+ assert.match(key,/^fb-auth-[a-f0-9]{64}-0$/);
 });
 test('reauthentication preserves code without links or code in subject; security notifications omit tokens',async()=>{
  const s=await setup();assert.equal(await status(s,signed(event('reauthentication'))),200);
@@ -67,10 +67,10 @@ test('header-injection recipients and malformed code/hash fail before provider d
  assert.equal(s.sent.length,0);
 });
 test('missing secrets/wrong project fail closed; provider errors are sanitized; retries reuse a key',async()=>{
- for(const config of [{secret:''},{apiKey:''},{projectUrl:'https://wrong.supabase.co'}]) {const bad=await setup(config);assert.equal(await status(bad,signed()),503);assert.equal(bad.sent.length,0);}
- const broken=await setup({fetcher:async()=>Response.json({message:'PRIVATE PROVIDER KEY DETAILS'},{status:403})});
+ for(const config of [{secret:''},{mailer:{ready:false,send:async()=>{throw Error('must not send');}}},{projectUrl:'https://wrong.supabase.co'}]) {const bad=await setup(config);assert.equal(await status(bad,signed()),503);assert.equal(bad.sent.length,0);}
+ const broken=await setup({mailer:{ready:true,send:async()=>{throw Error('PRIVATE PROVIDER KEY DETAILS');}}});
  const r=await broken.handler(signed());assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/PRIVATE PROVIDER/);
- const s=await setup();await s.handler(signed());await s.handler(signed());assert.equal(s.sent[0].options.headers['Idempotency-Key'],s.sent[1].options.headers['Idempotency-Key']);
+ const s=await setup();await s.handler(signed());await s.handler(signed());assert.equal(s.sent[0].key,s.sent[1].key);
  assert.equal(await status(s,new Request(target)),405);
 });
 

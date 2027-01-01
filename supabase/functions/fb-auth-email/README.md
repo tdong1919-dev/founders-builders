@@ -1,10 +1,20 @@
 # Authentication email Reply-To
 
-Server-side Send Email hook for Founders & Builders project `ijvokvffhcvakaultzfk` only. All messages use `Founders & Builders <founders@jidokagroup.com>` and explicit `reply_to: ["support@getjidoka.com"]`. If the Edge secret `FB_REPLY_ALSO_TO` holds a valid address, it is added as a second reply address. Approved branded templates are bundled locally. No application records or service-role key are used.
+Server-side Send Email hook for Founders & Builders project `ijvokvffhcvakaultzfk` only. All messages use `Founders & Builders <founders@jidokagroup.com>` and explicit `reply_to: ["foundersandbuilders28@gmail.com"]`. If the Edge secret `FB_REPLY_ALSO_TO` holds a valid address, it is added as a second reply address. Approved branded templates are bundled locally. No application records or service-role key are used.
+
+## Current sending setup (January 2027)
+
+Site email goes out through a dedicated Founders & Builders Gmail account, not Resend and not a JIDOKA domain. Anything below about Resend or jidokagroup.com is history.
+
+- `gmail.mjs` sends over smtp.gmail.com, port 465. Supabase blocks ports 25 and 587. `fb-beta-access` has an identical copy; a test keeps them the same.
+- The address is `REPLY_TO` in `handler.mjs` and in `fb-beta-access/emails.mjs`. It is public and must be the Gmail account that sends.
+- The only secret is `FB_GMAIL_APP_PASSWORD` (the live project saved it as `Facebook_gmail_app_password`, which also works), a Google app password that the owner creates and pastes into Supabase themselves. Changing the Google password cancels it.
+- A personal Gmail account has a daily sending limit, commonly given as 500 messages. Move to a domain and an email service before mailing larger groups.
+- Failures appear in the function logs as `fb-auth-delivery` or `fb-join-email-unconfirmed`. `EAUTH 535` means Google refused the app password.
 
 ## Current status
 
-Live hook version 9 is enabled. The owner confirmed that the test authentication email and Reply-To support@getjidoka.com work. Eight automated tests pass. Earlier dated notes below preserve the troubleshooting history; their pending/disabled states are superseded by this confirmation.
+Live hook version 9 is enabled. The owner confirmed that the test authentication email and Reply-To foundersandbuilders28@gmail.com work. Eight automated tests pass. Earlier dated notes below preserve the troubleshooting history; their pending/disabled states are superseded by this confirmation.
 
 ## Activation procedure
 
@@ -12,7 +22,7 @@ Live hook version 9 is enabled. The owner confirmed that the test authentication
 2. In Supabase Authentication → Hooks, prepare a Send Email HTTP hook targeting `https://ijvokvffhcvakaultzfk.supabase.co/functions/v1/fb-auth-email`. Generate a signing secret.
 3. The owner stores that signing secret as Edge Function secret `FB_AUTH_HOOK_SECRET` and a sending-only Resend key authorized for jidokagroup.com as `Founders & Builders Auth Hook` (the owner’s existing secret name; `FB_AUTH_RESEND_API_KEY` is also supported as a fallback). Never commit or paste either into chat. Credential entry/submission must be completed by the owner.
 4. Enable the hook only after both secrets are saved. This replaces built-in SMTP delivery for authentication emails.
-5. Request a sign-in email for the owner's approved account. Verify Delivered in Resend and inspect its request metadata: Reply-To must contain support@getjidoka.com. Confirm sign-in and password/security-code flows with the owner.
+5. Request a sign-in email for the owner's approved account. Verify Delivered in Resend and inspect its request metadata: Reply-To must contain foundersandbuilders28@gmail.com. Confirm sign-in and password/security-code flows with the owner.
 6. On any failure, disable the Send Email hook immediately; retained SMTP resumes. Existing SMTP templates remain in place.
 
 ## Verification

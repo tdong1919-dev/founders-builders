@@ -4,7 +4,7 @@ We welcome concrete feedback on founder, builder, and owner-agent journeys. The 
 
 ## Useful proposals
 
-Open an issue with the user problem, page/stage, expected behavior, and a small acceptance criterion. Use synthetic examples. Do not attach private ideas, messages, account identifiers, credentials, or production exports. Security concerns belong privately at **support@getjidoka.com**, with a minimal reproduction and no private data.
+Open an issue with the user problem, page/stage, expected behavior, and a small acceptance criterion. Use synthetic examples. Do not attach private ideas, messages, account identifiers, credentials, or production exports. Security concerns belong privately at **foundersandbuilders28@gmail.com**, with a minimal reproduction and no private data.
 
 Review [the roadmap](ROADMAP.md). For agent work, state who authorizes each action and what evidence closes the checkpoint.
 

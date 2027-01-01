@@ -45,8 +45,8 @@ This is application-data recovery, not a full managed Supabase restore. Auth pas
 
 ## Support and operating policy — verified and assigned
 
-- [x] Public operator: JIDOKA Group. Accountable reviewer: Crystal. Support/privacy contact: support@getjidoka.com.
-- [x] Support test `FB-SUPPORT-20261110` was sent to the published address. Its thread contains a reply from support@getjidoka.com saying “Received,” dated November 11 at 7:29 AM Eastern. Gmail headers show SPF, DKIM and DMARC pass.
+- [x] Public operator: JIDOKA Group. Accountable reviewer: Crystal. Support/privacy contact: foundersandbuilders28@gmail.com.
+- [x] Support test `FB-SUPPORT-20261110` was sent to the published address. Its thread contains a reply from support@getjidoka.com (the address used then) saying “Received,” dated November 11 at 7:29 AM Eastern. Gmail headers show SPF, DKIM and DMARC pass.
 - [x] Receipt/reply verified independently. The reply was labeled SPAM in the connected sender mailbox, which explains why ordinary inbox searches missed it. Mailbox labels were not changed. This proves the tested round trip, not universal inbox placement or continuous staffing.
 - [x] Approved policy retained: acknowledge support/privacy/deletion requests within 7 days; aim to complete deletion within 30 days; pending access requests retained for up to 90 days; Crystal reviews reports and appeals.
 - [x] Daily retention job's scheduled run completed successfully. There are no pending reports in the final check.

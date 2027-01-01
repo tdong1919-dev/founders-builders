@@ -10,6 +10,6 @@ Before publishing any future story:
 2. Agree on a public-safe draft, the chosen names or aliases and permissible evidence. Avoid private ideas, contact details, messages or reviews.
 3. Obtain and keep each participant's approval of the exact final text, names, evidence, destination and intended marketing use. Portfolio permission is not marketing permission.
 4. Check that outcomes and metrics are supported by the records or authorized evidence. Do not imply verified payment, guaranteed results or independently verified skill.
-5. Publish only the approved version. Contact participants again for material changes. Handle withdrawal requests through support@getjidoka.com and explain that already copied material cannot be recalled.
+5. Publish only the approved version. Contact participants again for material changes. Handle withdrawal requests through foundersandbuilders28@gmail.com and explain that already copied material cannot be recalled.
 
 This editorial process does not grant access, change agreements, certify legal sufficiency or create a public story automatically.

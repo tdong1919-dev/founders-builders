@@ -1,6 +1,6 @@
 # Founders & Builders beta operations
 
-Operator: JIDOKA Group. Accountable reviewer: Crystal. Support/privacy: support@getjidoka.com. These operating details and the 7-day acknowledgment / 30-day deletion target / 90-day pending-request retention were approved on November 10, 2026. Founders & Builders uses only Supabase project ijvokvffhcvakaultzfk; no JIDOKA product database is involved.
+Operator: JIDOKA Group. Accountable reviewer: Crystal. Support/privacy: foundersandbuilders28@gmail.com. These operating details and the 7-day acknowledgment / 30-day deletion target / 90-day pending-request retention were approved on November 10, 2026. Founders & Builders uses only Supabase project ijvokvffhcvakaultzfk; no JIDOKA product database is involved.
 
 ## Access and reports
 
@@ -46,7 +46,7 @@ The offline recovery utility is scripts/verify-application-recovery.mjs. Its res
 
 Account removal is still an operator process: identify all owned/shared record IDs, document retention decisions with the requester, revoke access first, remove appropriate public material and private records, inspect cached request results/event details and backups, then remove the managed Auth identity through the authorized admin workflow. Legacy request-cache keys are opaque; review their result payloads and affected record references rather than guessing an owner from a hash. Never use the fixture-only deletion routine as an automatic production purge. A verified, empty disposable account completed the controlled hosted-Auth deletion drill; future shared-record deletion still needs individual retention review. The support round trip was verified by reading the test thread, including its Spam-labeled reply. Do not delete the founder/builder test accounts as part of the walkthrough.
 
-Browser access was restored. The genuine two-account synthetic journey, desktop/mobile-emulated flow, hosted disposable-account deletion, approved SSL enforcement and owner-performed password rotation were completed. The authorized support test received a reply from support@getjidoka.com at 7:29 AM Eastern on November 11; Gmail labeled it Spam despite passing authentication checks. Review Spam during operations. This proves one round trip, not continuous staffing or future seven-day response times. Public beta stays approval-based, collaboration emails stay unavailable with scheduled dispatch inactive, and legacy Sheets submissions stay disabled. See RELEASE-READINESS-CHECK.md for the final launch disposition and caveats.
+Browser access was restored. The genuine two-account synthetic journey, desktop/mobile-emulated flow, hosted disposable-account deletion, approved SSL enforcement and owner-performed password rotation were completed. The authorized support test received a reply from support@getjidoka.com (the address used then) at 7:29 AM Eastern on November 11; Gmail labeled it Spam despite passing authentication checks. Review Spam during operations. This proves one round trip, not continuous staffing or future seven-day response times. Public beta stays approval-based, collaboration emails stay unavailable with scheduled dispatch inactive, and legacy Sheets submissions stay disabled. See RELEASE-READINESS-CHECK.md for the final launch disposition and caveats.
 
 ## November 13 operating update
 
@@ -80,4 +80,4 @@ To change the address again, run `python3 scripts/build-search-metadata.py --sit
 
 ## Where replies to our emails go
 
-Replies to join, pitch-list and sign-in emails go to support@getjidoka.com. If the Supabase Edge secret `FB_REPLY_ALSO_TO` holds a valid address, replies go there too. Anyone who gets one of these emails can see both addresses. Keep the second address out of this repository. To stop using it, delete the secret; no code change is needed. The support address shown on the website and inside emails doesn't change.
+Replies to join, pitch-list and sign-in emails go to foundersandbuilders28@gmail.com. If the Supabase Edge secret `FB_REPLY_ALSO_TO` holds a valid address, replies go there too. Anyone who gets one of these emails can see both addresses. Keep the second address out of this repository. To stop using it, delete the secret; no code change is needed. The support address shown on the website and inside emails doesn't change.
