@@ -1,5 +1,5 @@
 /* Fixed messages. They never repeat what someone typed, because anyone can type any address. */
-export const REPLY_TO='support@getjidoka.com',FROM='Founders & Builders <'+REPLY_TO+'>',SITE='https://community.foundersandbuilders.workers.dev';
+export const REPLY_TO='foundersandbuilders28@gmail.com',FROM='Founders & Builders <'+REPLY_TO+'>',SITE='https://community.foundersandbuilders.workers.dev';
 // Replies always reach support. A second inbox can be added as a function setting; it is never part of the published code.
 export const replyTo=also=>typeof also==='string'&&/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(also.trim())&&also.trim().toLowerCase()!==REPLY_TO?[REPLY_TO,also.trim()]:[REPLY_TO];
 const ignore='If you didn’t ask for this, you can ignore it. Someone may have typed your address by mistake.';

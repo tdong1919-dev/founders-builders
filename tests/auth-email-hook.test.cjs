@@ -22,7 +22,7 @@ test('signed real-library verification sends branded mail with explicit Reply-To
  assert.equal(r.status,200);assert.deepEqual(await r.json(),{});assert.equal(s.sent.length,1);
  const {mail,key}=s.sent[0];
  assert.equal(mail.from,s.FROM);
- assert.deepEqual(mail.reply_to,['support@getjidoka.com']);assert.deepEqual(mail.to,['owner@example.invalid']);
+ assert.deepEqual(mail.reply_to,['foundersandbuilders28@gmail.com']);assert.deepEqual(mail.to,['owner@example.invalid']);
  assert.match(mail.html,/Crystal Dong/);assert.match(mail.html,/crystalthuydong/);
  assert.doesNotMatch(JSON.stringify(mail),/PRIVATE BIO|user_metadata|undefined|\{\{/);
  const link=new URL(mail.html.match(/href="(https:\/\/ijvok[^\"]+)"/)[1].replaceAll('&amp;','&'));

@@ -2,7 +2,7 @@
 import {magicLink,reauthentication} from './templates.mjs';
 export const AUTH_URL='https://ijvokvffhcvakaultzfk.supabase.co';
 export const WORKSPACE='https://community.foundersandbuilders.workers.dev/cloud-workspace.html';
-export const REPLY_TO='support@getjidoka.com';
+export const REPLY_TO='foundersandbuilders28@gmail.com';
 export const FROM='Founders & Builders <'+REPLY_TO+'>';
 // Replies always reach support. A second inbox can be added as a function setting; it is never part of the published code.
 export const replyTo=also=>typeof also==='string'&&/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(also.trim())&&also.trim().toLowerCase()!==REPLY_TO?[REPLY_TO,also.trim()]:[REPLY_TO];
