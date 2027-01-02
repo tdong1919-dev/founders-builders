@@ -44,7 +44,7 @@
       rsvpLink: "https://www.meetup.com/dmv_builders/events/317765547/"
     },
     {
-      id: "pitch-competition-2027", date: "2027-02-27", title: "Founders & Builders Pitch Competition",
+      id: "pitch-competition-2027", date: "2027-04-17", title: "Founders & Builders Pitch Competition",
       category: "Pitch Competition", city: "Washington, DC", time: "Time to be announced", allDay: true, location: "Washington, DC and online. Venue to be announced.",
       description: "Thirty founders, 60 seconds each, and the crowd picks the winner. Free to apply, pitch, watch and vote.",
       detailsPage: "pitch.html"
