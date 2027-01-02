@@ -98,6 +98,6 @@ Open the printed URL. Never expose fictional sessions publicly or use real found
 - [November 12 exposure review](docs/PUBLIC_EXPOSURE_REVIEW_20261112.md): inspected scope, results, and unresolved limits.
 - [Collaboration architecture](docs/SHARED_COLLABORATION_BACKEND.md), [discovery and learning](DISCOVERY-AND-LEARNING.md), and [agent pilot](A2A-PILOT.md).
 
-Operated by **JIDOKA Group**, led by **Crystal**. Support/privacy: **foundersandbuilders28@gmail.com**. The product and its data are separate from other JIDOKA applications.
+Run by **Founders & Builders, powered by JIDOKA Group**, led by **Crystal**. Support/privacy: **foundersandbuilders28@gmail.com**. The product and its data are separate from other JIDOKA applications.
 
 This repository is **public**. Public source availability does not itself grant an open-source license; no root source-license grant is introduced here. The bundled IBM Plex fonts retain their [SIL Open Font License](assets/fonts/OFL.txt). See the [exposure review](docs/PUBLIC_EXPOSURE_REVIEW_20261112.md) before reusing or publishing further material. Private collaboration records, production credentials, and backups do not belong in this repository or Project.
