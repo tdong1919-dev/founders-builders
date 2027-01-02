@@ -47,8 +47,10 @@
     const globe = [[-.4, -.34], ...along(arc(0, 0, .86, .86, 0, PI * 2), 66, true), ...along(arc(0, 0, .38, .86, 0, PI * 2), 45, true), ...along([[-.86, 0], [.86, 0]], 28)];
     const cup = [[0, -.36], ...along([[-.48, -.8], [.48, -.8], ...curve([.48, -.8], [.48, -.1], [.28, .2], [0, .24]), ...curve([0, .24], [-.28, .2], [-.48, -.1], [-.48, -.8])], 62, true), ...along([[0, .3], [0, .58]], 7), ...along([[-.26, .64], [.26, .64], [.36, .84], [-.36, .84], [-.26, .64]], 32, true), ...along(arc(.5, -.5, .24, .2, -PI / 2, PI / 2), 19), ...along(arc(-.5, -.5, .24, .2, PI / 2, PI * 1.5), 19)];
     // Dots keep their place around the centre, so one shape opens into the next without tangling.
+    // A ring of dots around the founder's photo.
+    const frame = [[.74, -.74], ...along(arc(0, 0, 1.05, 1.05, -PI / 2, PI * 1.5), rest, true)];
     const angle = p => Math.atan2(p[0], -p[1]);
-    return Object.fromEntries(Object.entries({start, bubble, meet, done, table, stage, and, bulb, thirty, watch, globe, cup}).map(([name, form]) => [name, [form[0], ...form.slice(1).sort((a, b) => angle(a) - angle(b))]]));
+    return Object.fromEntries(Object.entries({start, bubble, meet, done, table, stage, and, bulb, thirty, watch, globe, cup, frame}).map(([name, form]) => [name, [form[0], ...form.slice(1).sort((a, b) => angle(a) - angle(b))]]));
   }
   // Where the reader is: a whole number while a scene holds, moving to the next around each boundary.
   const place = (tops, view) => tops.slice(1).reduce((at, top) => at + clamp((view * TURN / 2 - top) / (view * TURN)), 0);
@@ -62,7 +64,7 @@
   if (!pen || !scenes.length || kinds.some(k => !all[k])) return;
   const PAPER = scenes.map(s => s.classList.contains('scene--night') ? NIGHT : s.classList.contains('scene--dawn') ? DAWN : DAY), forms = kinds.map(k => all[k]), bold = k => kinds[k] === 'thirty' ? 2.4 : 1;
   const texts = scenes.map(s => s.querySelector('.scene__words')), body = d.body, button = d.getElementById('journeyMotion');
-  const asks = d.querySelector('.journey-asks'), lines = asks ? [...asks.children] : [], calm = root.matchMedia('(prefers-reduced-motion:reduce)');
+  const asks = d.querySelector('.journey-asks'), lines = asks ? [...asks.children] : [], face = d.querySelector('.journey-face'), calm = root.matchMedia('(prefers-reduced-motion:reduce)');
   let paused = calm.matches, w = 0, h = 0, tall = 0, boxes = [], frame = 0, clock = 0, last = 0;
   const tops = () => scenes.map(s => s.getBoundingClientRect().top);
 
@@ -71,7 +73,7 @@
     const ratio = Math.min(2, root.devicePixelRatio || 1); canvas.width = w * ratio; canvas.height = tall * ratio; pen.setTransform(ratio, 0, 0, ratio, 0, 0);
     const narrow = w <= 800, inner = Math.min(1160, w - 48), edge = (w - inner) / 2;
     boxes = texts.map((el, i) => {
-      const parts = [...el.children].filter(e => e !== asks && e.getClientRects().length), base = el.getBoundingClientRect().top, top = parts[0].getBoundingClientRect().top - base, bottom = parts[parts.length - 1].getBoundingClientRect().bottom - base;
+      const parts = [...el.children].filter(e => e !== asks && e !== face && e.getClientRects().length), base = el.getBoundingClientRect().top, top = parts[0].getBoundingClientRect().top - base, bottom = parts[parts.length - 1].getBoundingClientRect().bottom - base;
       if (i === 0 && narrow && kinds[0] !== 'start') { const fit = Math.min(w * .38, (h - bottom) / 2 - 24), r = fit < 45 ? 0 : fit; return {x: w / 2, y: (bottom + h) / 2, sx: r, sy: r}; }
       if (kinds[i] === 'start') return narrow ? {x: w / 2, y: (bottom + h) / 2, sx: w * .42, sy: Math.max(0, (h - bottom) / 2 - 44)} : {x: edge + inner * .79, y: h * .52, sx: inner * .2, sy: h * .27};
       if (narrow || i === end) { const room = Math.max(110, top - 92), r = Math.min(w * .38, room * .5, 230); return {x: w / 2, y: 78 + room / 2, sx: r, sy: r}; }
@@ -79,6 +81,7 @@
       return {x: scenes[i].classList.contains('scene--right') ? edge + inner * .25 : edge + inner * .75, y: h * .52, sx: r, sy: r};
     });
     if (asks) { const k = scenes.findIndex(s => s.contains(asks)), b = boxes[k], wide = b.sx * 1.5; asks.style.width = wide + 'px'; asks.style.left = b.x - wide / 2 - texts[k].getBoundingClientRect().left + 'px'; asks.style.top = b.y - b.sy * .11 + 'px'; }
+    if (face) { const k = scenes.findIndex(s => s.contains(face)), b = boxes[k], r = b.sx * .92; face.style.width = face.style.height = r * 2 + 'px'; face.style.left = b.x - r - texts[k].getBoundingClientRect().left + 'px'; face.style.top = b.y - r + 'px'; }
     ask();
   }
   function ask() { if (!frame) frame = root.requestAnimationFrame(draw); }

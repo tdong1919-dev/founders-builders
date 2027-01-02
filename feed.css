@@ -223,3 +223,6 @@ div.wrap__head{display:grid;gap:4px}
 /* On a laptop, pictures stay short so the words and buttons are on the first screen. */
 @media(min-width:761px){.post__pic{aspect-ratio:auto;height:190px;object-fit:contain;background:#efe8db}.post__pic:is([src$="table.svg"],[src$="stage.svg"]){background:#201f1e}.post__pic:is([src$="cake.svg"],[src$="idea.svg"]){background:#f7eadb}}
 .bar .btn{white-space:nowrap}
+/* About: the founder, in their own words. */
+.founder{overflow:hidden}.founder__photo{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}.founder__words{display:grid;gap:12px;padding:20px 16px 18px}.founder__sign{font-weight:600}.founder__sign small{display:block;font-weight:400;font-size:14px;color:var(--grey)}.founder .btn{justify-self:start}
+@media(min-width:640px){.founder{display:grid;grid-template-columns:2fr 3fr}.founder__photo{height:100%;aspect-ratio:auto;object-position:50% 20%}.founder__words{padding:24px}}
