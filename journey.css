@@ -38,6 +38,8 @@ body.brand-cohesive.journey .footer{background:transparent;border:0}
 .is-flowing .scene--dawn .scene__words{position:sticky;justify-content:flex-end;padding-bottom:12vh}
 .is-flowing .scene .journey-asks{position:absolute;max-width:none;margin:0;text-align:center}
 .is-flowing .journey-asks li{position:absolute;left:0;right:0;top:0;margin:0;transform:translateY(-50%);opacity:0;transition:opacity .5s}.is-flowing .journey-asks li.is-on{opacity:1}
+/* The founder's photo sits inside the ring of dots. */
+.scene .journey-face{display:block;width:220px;height:220px;max-width:none;border-radius:50%;margin-bottom:24px}.is-flowing .scene .journey-face{position:absolute;margin:0}
 @media(max-width:800px){.scene__words>*,.scene--start .scene__words>*{max-width:none}
 .is-flowing .scene__words,.is-flowing .scene--dawn .scene__words{justify-content:flex-start;padding-top:58vh;padding-top:58svh;padding-bottom:0}
 .is-flowing .scene--start .scene__words{padding-top:112px}
