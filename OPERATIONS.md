@@ -1,6 +1,6 @@
 # Founders & Builders beta operations
 
-Operator: JIDOKA Group. Accountable reviewer: Crystal. Support/privacy: foundersandbuilders28@gmail.com. These operating details and the 7-day acknowledgment / 30-day deletion target / 90-day pending-request retention were approved on November 10, 2026. Founders & Builders uses only Supabase project ijvokvffhcvakaultzfk; no JIDOKA product database is involved.
+Operator: Founders & Builders, powered by JIDOKA Group. Accountable reviewer: Crystal. Support/privacy: foundersandbuilders28@gmail.com. These operating details and the 7-day acknowledgment / 30-day deletion target / 90-day pending-request retention were approved on November 10, 2026. Founders & Builders uses only Supabase project ijvokvffhcvakaultzfk; no JIDOKA product database is involved.
 
 ## Access and reports
 

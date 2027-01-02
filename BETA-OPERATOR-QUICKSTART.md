@@ -1,6 +1,6 @@
 # Five-minute beta operator routine
 
-Operator: Crystal / JIDOKA Group. Support/privacy: foundersandbuilders28@gmail.com. Only use the Founders & Builders Supabase project **ijvokvffhcvakaultzfk**. Do not use a JIDOKA product database.
+Operator: Crystal, for Founders & Builders, powered by JIDOKA Group. Support/privacy: foundersandbuilders28@gmail.com. Only use the Founders & Builders Supabase project **ijvokvffhcvakaultzfk**. Do not use a JIDOKA product database.
 
 The local `scripts/beta-admin.mjs` planner prints bounded, reviewable SQL for the owner-only Supabase SQL Editor. It never connects, accepts credentials, sends an email, creates a browser admin role, or deletes an account. Keep the SQL Editor results private; queue/review data must not be copied into GitHub or public assets. EA can help prepare the same plan, but the operator still makes the decision.
 
