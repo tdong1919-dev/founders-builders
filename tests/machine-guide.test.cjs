@@ -17,7 +17,7 @@ test('every address in the guide is a page, file or route we publish',async()=>{
 test('search and AI data on the pages says only what the pages say',()=>{
  const faq=schema('questions.html')['@graph'].find(x=>x['@type']==='FAQPage'),shown=(read('questions.html').match(/<details class="fold">/g)||[]).length;
  assert.equal(faq.mainEntity.length,shown);assert.ok(faq.mainEntity.every(q=>q.name&&q.acceptedAnswer.text&&!/[<>]/.test(q.acceptedAnswer.text)));
- const pitch=schema('pitch.html')['@graph'].find(x=>x['@type']==='Event');assert.equal(pitch.startDate,'2027-02-27');assert.equal(pitch.offers,undefined);
+ const pitch=schema('pitch.html')['@graph'].find(x=>x['@type']==='Event');assert.equal(pitch.startDate,'2027-04-17');assert.equal(pitch.offers,undefined);
  assert.equal(schema('calendar.html')['@graph'].filter(x=>x['@type']==='EventSeries').length,2);
 });
 test('the live entry answers look-ups from the published files',async()=>{

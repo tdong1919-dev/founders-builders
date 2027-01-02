@@ -9,7 +9,7 @@ test('weekly sessions keep their weekday across a daylight-saving change and use
 });
 test('dated events stay through their day in Eastern time, then drop off',()=>{
  const has=when=>events.next(new Date(when)).some(e=>e.id==='pitch-competition-2027');
- assert.equal(has('2027-02-28T04:59:00Z'),true);assert.equal(has('2027-02-28T05:01:00Z'),false);
+ assert.equal(has('2027-04-18T03:59:00Z'),true);assert.equal(has('2027-04-18T04:01:00Z'),false);
 });
 test('weekly sessions are described as recorded Google Meet calls everywhere',()=>{
  for(const e of events.next().filter(e=>e.repeats))assert.match(e.location,/Google Meet.*recorded/);
@@ -35,7 +35,7 @@ test('an empty directory explains itself and hides its search tools; a populated
  const some=run(3);assert.equal(some.toolbar.hidden,false);assert.equal(some.text.textContent,'No match');
 });
 test('the pitch page states the confirmed facts without promising an open application or a prize amount',()=>{
- const s=fs.readFileSync('pitch.html','utf8');assert.match(s,/February 27, 2027/);assert.match(s,/Applications are not open yet/);assert.doesNotMatch(s,/\$\s?\d/);
+ const s=fs.readFileSync('pitch.html','utf8');assert.match(s,/April 17, 2027/);assert.match(s,/Applications are not open yet/);assert.doesNotMatch(s,/\$\s?\d/);
  assert.ok(fs.readFileSync('sitemap.xml','utf8').includes('/pitch.html'));
 });
 test('a weekly session links to its own Meetup page when we have it, and to the full list when we do not',()=>{
@@ -49,7 +49,7 @@ test('calendar links and files agree with the schedule, stay in Eastern time and
   const link=events.googleCalendar(e);if(!e.clock&&!e.allDay){assert.equal(link,null);continue;}
   const q=new URL(link).searchParams,ics=fs.readFileSync('assets/calendar/'+e.series+'.ics','utf8'),d=e.date.replace(/-/g,'');
   if(e.clock){assert.equal(q.get('dates'),d+'T'+e.clock[0]+'/'+d+'T'+e.clock[1]);assert.equal(q.get('ctz'),'America/New_York');assert.equal(q.get('recur'),'RRULE:FREQ=WEEKLY');assert.ok(ics.includes('DTSTART;TZID=America/New_York:'+d+'T'+e.clock[0]));assert.match(ics,/RRULE:FREQ=WEEKLY/);}
-  else{assert.equal(q.get('dates'),'20270227/20270228');assert.match(ics,/DTSTART;VALUE=DATE:20270227/);}
+  else{assert.equal(q.get('dates'),'20270417/20270418');assert.match(ics,/DTSTART;VALUE=DATE:20270417/);}
   assert.doesNotMatch(link+ics,/meet\.google\.com/);assert.ok(ics.split('\r\n').every(l=>l.length<=75));
  }
 });

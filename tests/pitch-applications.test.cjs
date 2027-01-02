@@ -7,10 +7,10 @@ async function api(outcome='applied',extra={}){
  return {saved,mails,notes,send:body=>handler(new Request('https://x.test/fb-beta-access',{method:'POST',headers:{Origin:origins[0],'Content-Type':'application/json'},body:JSON.stringify(body)}))};
 }
 test('applications open on the website only with a prize, a closing date and a published rules page',()=>{
- const ready={open:true,prize:'$1',closes:'2027-02-13',rules:'pitch.html'},at=Date.parse;
- assert.equal(state(ready,at('2027-02-14T04:59:00Z')),'open');assert.equal(state(ready,at('2027-02-14T05:00:00Z')),'closed');
+ const ready={open:true,prize:'$1',closes:'2027-03-31',rules:'pitch.html'},at=Date.parse;
+ assert.equal(state(ready,at('2027-04-01T03:59:00Z')),'open');assert.equal(state(ready,at('2027-04-01T04:00:00Z')),'closed');
  for(const missing of ['prize','closes','rules'])assert.equal(state({...ready,[missing]:''},0),'soon');assert.equal(state({...ready,open:false},0),'soon');
- if(settings.open){assert.notEqual(state(settings,0),'soon');assert.ok(fs.existsSync(settings.rules),'rules page');assert.ok(settings.closes<'2027-02-27');assert.doesNotMatch(read('pitch.html'),/not open yet/);}
+ if(settings.open){assert.notEqual(state(settings,0),'soon');assert.ok(fs.existsSync(settings.rules),'rules page');assert.ok(settings.closes<'2027-04-17');assert.doesNotMatch(read('pitch.html'),/not open yet/);}
 });
 test('the page starts closed, and each part shows only in its own state',()=>{
  for(const name of ['pitch.html','pitch-apply.html']){const html=read(name),parts=[...html.matchAll(/<[a-z]+[^>]* data-pitch="([^"]+)"([^>]*)>/g)];assert.ok(parts.length>=3,name);for(const [,when,rest] of parts)assert.equal(/ hidden/.test(rest),!when.split(' ').includes('soon'),name+' '+when);}
@@ -32,7 +32,7 @@ test('the longest allowed answers fit in one request, in any alphabet',async()=>
 test('the owner note is plain text, and replying writes to the founder',async()=>{
  const {applicationNote,message}=await import('../supabase/functions/fb-beta-access/emails.mjs'),note=applicationNote('owner@example.test',{email:'a@b.co',name:'<b>M</b>',ideaName:'Cake',idea:'x',problem:'y',stage:'idea',attend:'online',link:null});
  assert.deepEqual(note.reply_to,['a@b.co']);assert.equal(note.html,undefined);assert.match(note.text,/<b>M<\/b>/);assert.doesNotMatch(note.text+note.subject,/undefined|null/);
- assert.match(message('applied','a@b.co').text,/Saturday, February 27, 2027/);assert.match(message('welcome','a@b.co').text,/workers\.dev\/cloud-workspace\.html/);
+ assert.match(message('applied','a@b.co').text,/Saturday, April 17, 2027/);assert.match(message('welcome','a@b.co').text,/workers\.dev\/cloud-workspace\.html/);
 });
 test('approval emails need the schedule secret, go once each, and one failure never stops the rest',async()=>{
  const {createApprovalSender,createBetaHandler}=await import('../supabase/functions/fb-beta-access/handler.mjs'),{createMailer}=await import('../supabase/functions/fb-beta-access/emails.mjs');

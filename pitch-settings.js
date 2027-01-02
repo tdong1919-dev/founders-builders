@@ -5,11 +5,11 @@
  const settings={
   open:false,
   prize:'',  // What the page shows, such as "$300".
-  closes:'', // The last day to apply in Washington, DC, such as "2027-02-13".
+  closes:'2027-03-31', // The last day to apply in Washington, DC.
   rules:''   // The published rules page, such as "pitch-rules.html".
  };
- // Applications close at the end of that day in Washington, DC (UTC-5 in winter).
- function state(s,now){if(!s.open)return 'soon';const end=Date.parse(s.closes+'T23:59:59-05:00');return Number.isFinite(end)&&s.prize&&s.rules?(now<=end?'open':'closed'):'soon';}
+ // Applications close at the end of that day in Washington, DC (UTC-4 from March 14, 2027; use -05:00 for an earlier date).
+ function state(s,now){if(!s.open)return 'soon';const end=Date.parse(s.closes+'T23:59:59-04:00');return Number.isFinite(end)&&s.prize&&s.rules?(now<=end?'open':'closed'):'soon';}
  if(typeof module==='object'&&module.exports){module.exports={settings,state};return;}
  const d=root.document,now=state(settings,Date.now());
  // Each part of the page names the state it belongs to. Without JavaScript only the "soon" parts show.
