@@ -51,7 +51,7 @@ where approval_emailed_at is null and exists (select 1 from public.fb_shared_app
 
 **Pitch applications.** `pitch-apply.html` is the form, `fb_pitch_applications` holds the answers, and the owner gets a private note about each one. Applications are closed in two places, and both must be opened:
 
-1. Website: in `pitch-settings.js` check `closes`, set `prize` and `rules` (a published page), then `open:true`, and publish. `tests/pitch-applications.test.cjs` fails if any of them is missing. Also update the prize words and the "not open yet" sentence on `pitch.html` for people without JavaScript.
+1. Website: in `pitch-settings.js` check `closes` and `prize` ($200, decided by the owner on January 1, 2027), set `rules` (a published page), then `open:true`, and publish. `tests/pitch-applications.test.cjs` fails if any of them is missing. Also update the sentence about the rules and the "not open yet" sentence on `pitch.html` for people without JavaScript.
 2. Database: `update public.fb_pitch_settings set closes_at='2027-03-31 23:59:59-04', is_open=true where id=1;`. March 31 is the deadline the owner set on January 1, 2027; the contest is on April 17. To stop early, set `is_open=false`.
 
 Then email the people in `fb_pitch_updates`, who asked to hear when applications open. Read applications with `select * from public.fb_pitch_applications order by created_at;`. Someone who applies twice has two rows; use the newest. They are kept after the competition (decided by the owner on January 1, 2027), because the form and privacy page say we may contact applicants about other things. Delete a person's rows when they ask.

@@ -34,8 +34,8 @@ test('an empty directory explains itself and hides its search tools; a populated
  const none=run(0);assert.equal(none.toolbar.hidden,true);assert.equal(none.text.textContent,'None yet.');
  const some=run(3);assert.equal(some.toolbar.hidden,false);assert.equal(some.text.textContent,'No match');
 });
-test('the pitch page states the confirmed facts without promising an open application or a prize amount',()=>{
- const s=fs.readFileSync('pitch.html','utf8');assert.match(s,/April 17, 2027/);assert.match(s,/Applications are not open yet/);assert.doesNotMatch(s,/\$\s?\d/);
+test('the pitch page states the confirmed facts and prize without promising an open application',()=>{
+ const s=fs.readFileSync('pitch.html','utf8');assert.match(s,/April 17, 2027/);assert.match(s,/Applications are not open yet/);assert.deepEqual([...new Set(s.match(/\$\s?\d+/g))],[require('../pitch-settings.js').settings.prize]);
  assert.ok(fs.readFileSync('sitemap.xml','utf8').includes('/pitch.html'));
 });
 test('a weekly session links to its own Meetup page when we have it, and to the full list when we do not',()=>{

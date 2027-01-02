@@ -4,7 +4,7 @@
  'use strict';
  const settings={
   open:false,
-  prize:'',  // What the page shows, such as "$300".
+  prize:'$200', // Decided by the owner on January 1, 2027.
   closes:'2027-03-31', // The last day to apply in Washington, DC.
   rules:''   // The published rules page, such as "pitch-rules.html".
  };
